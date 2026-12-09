@@ -87,6 +87,12 @@ class Settings extends Component
             'review_required' => $validated['reviewRequired'],
         ]);
 
+        if (Auth::user()->cannot('update', $this->project)) {
+            $this->redirectRoute('projects.index', navigate: true);
+
+            return;
+        }
+
         $this->dispatch('toast', message: 'تم حفظ الإعدادات');
     }
 
@@ -108,7 +114,7 @@ class Settings extends Component
     {
         $this->authorize('update', $this->project);
 
-        $role = ProjectRole::from($role);
+        $role = ProjectRole::tryFrom($role) ?? abort(422);
 
         if ($role !== ProjectRole::Owner && $this->isLastOwner($userId)) {
             $this->dispatch('toast', message: 'لازم يبقى للمشروع مالك واحد على الأقل');

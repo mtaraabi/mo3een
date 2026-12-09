@@ -13,10 +13,10 @@ class AdminSeeder extends Seeder
      */
     public function run(): void
     {
-        User::updateOrCreate(['email' => env('ADMIN_EMAIL', 'admin@rrt.sa')], [
-            'name' => env('ADMIN_NAME', 'محمد العرابي'),
+        User::updateOrCreate(['email' => config('app.admin.email')], [
+            'name' => config('app.admin.name'),
             'username' => 'محمد',
-            'password' => env('ADMIN_PASSWORD', 'password'),
+            'password' => config('app.admin.password'),
             'role_id' => Role::where('is_super', true)->value('id'),
             'is_active' => true,
         ]);

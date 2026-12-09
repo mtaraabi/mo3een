@@ -7,6 +7,7 @@ use App\Livewire\Meetings\Editor as MeetingEditor;
 use App\Livewire\Meetings\Index as MeetingsIndex;
 use App\Livewire\MyTasks;
 use App\Livewire\Notifications;
+use App\Livewire\Profile;
 use App\Livewire\Projects\Index as ProjectsIndex;
 use App\Livewire\Projects\Settings as ProjectSettings;
 use App\Livewire\Projects\Show as ProjectShow;
@@ -23,6 +24,7 @@ Route::middleware(['auth', 'active'])->group(function (): void {
 
     Route::livewire('/my-tasks', MyTasks::class)->name('my-tasks');
     Route::livewire('/notifications', Notifications::class)->name('notifications');
+    Route::livewire('/profile', Profile::class)->name('profile');
 
     Route::livewire('/projects', ProjectsIndex::class)->name('projects.index');
     Route::livewire('/projects/{project}', ProjectShow::class)->name('projects.show');

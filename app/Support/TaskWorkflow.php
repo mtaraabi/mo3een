@@ -115,16 +115,16 @@ class TaskWorkflow
     {
         $task->comments()->create(['user_id' => $this->actor->id, 'body' => $body]);
 
-        preg_match_all('/@([\p{L}\p{N}_.-]+)/u', $body, $matches);
+        $handles = Mentions::extract($body);
 
-        if ($matches[1] === []) {
+        if ($handles === []) {
             return;
         }
 
         $task->project->members()
             ->whereKeyNot($this->actor->id)
             ->get()
-            ->filter(fn (User $user): bool => in_array($user->mentionHandle(), $matches[1], true))
+            ->filter(fn (User $user): bool => collect($handles)->contains(fn (string $handle): bool => Mentions::same($user->mentionHandle(), $handle)))
             ->each(fn (User $user) => $user->notify(new TaskMentioned($task, $this->actor)));
     }
 

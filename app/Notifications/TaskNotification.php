@@ -5,17 +5,34 @@ namespace App\Notifications;
 use App\Models\Task;
 use App\Models\User;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 /**
  * Shared shape for notifications about one task: stored in the database for the bell, and sent by email.
+ *
+ * The bell entry is written right away. The email goes through the queue, so a slow or broken mail
+ * server never blocks or breaks the action that caused it. Production needs a queue worker running.
  */
-abstract class TaskNotification extends Notification
+abstract class TaskNotification extends Notification implements ShouldQueue
 {
     use Queueable;
 
-    public function __construct(public Task $task, public ?User $actor = null) {}
+    public function __construct(public Task $task, public ?User $actor = null)
+    {
+        $this->afterCommit();
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function viaConnections(): array
+    {
+        return [
+            'database' => 'sync',
+        ];
+    }
 
     /**
      * The one-line message shown in the bell and used as the email subject.

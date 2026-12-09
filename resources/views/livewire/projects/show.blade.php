@@ -41,6 +41,16 @@
         </div>
     </div>
 
+    @if ($project->archived_at)
+        <div class="mx-6 mt-3 flex items-center gap-2 rounded-lg bg-slate-100 px-3 py-2 text-sm text-slate-600">
+            <x-icon name="folder" class="size-4" />
+            المشروع مؤرشف من {{ $project->archived_at->translatedFormat('j F Y') }}. ما يظهر في القوائم ولا في "مهامي".
+            @if ($this->canManage)
+                <a href="{{ route('projects.settings', $project) }}" wire:navigate class="ms-auto text-slate-800 underline">إرجاعه</a>
+            @endif
+        </div>
+    @endif
+
     {{-- Toolbar --}}
     <div class="flex flex-wrap items-center gap-2 px-6 py-3">
         <x-dropdown width="w-56">

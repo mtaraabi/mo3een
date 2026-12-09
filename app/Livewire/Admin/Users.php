@@ -85,7 +85,8 @@ class Users extends Component
     {
         $this->ensureAllowed(PermissionAction::Update);
 
-        $user = User::findOrFail($userId);
+        $user = User::with('role')->findOrFail($userId);
+        $this->ensureCanManage($user);
 
         $this->resetForm();
         $this->editingId = $user->id;
@@ -100,6 +101,7 @@ class Users extends Component
     public function save(): void
     {
         $this->ensureAllowed($this->editingId ? PermissionAction::Update : PermissionAction::Create);
+        $this->email = mb_strtolower(trim($this->email));
 
         $validated = $this->validate([
             'name' => ['required', 'string', 'max:100'],
@@ -118,8 +120,27 @@ class Users extends Component
             'roleId' => 'الدور',
         ]);
 
+        $editing = $this->editingId ? User::with('role')->findOrFail($this->editingId) : null;
+        $newRole = Role::findOrFail($validated['roleId']);
+
+        if ($editing) {
+            $this->ensureCanManage($editing);
+        }
+
+        if ($newRole->is_super && ! Auth::user()->isSuperAdmin()) {
+            $this->addError('roleId', 'دور "كل الصلاحيات" يعطيه مدير النظام فقط.');
+
+            return;
+        }
+
         if ($this->editingId === Auth::id() && ! $validated['isActive']) {
             $this->addError('isActive', 'ما تقدر توقف حسابك.');
+
+            return;
+        }
+
+        if ($editing && $this->wouldRemoveLastSuperAdmin($editing, $newRole, $validated['isActive'])) {
+            $this->addError('roleId', 'هذا آخر مدير نظام فعّال. أضف مدير نظام ثاني أول.');
 
             return;
         }
@@ -127,8 +148,8 @@ class Users extends Component
         $attributes = [
             'name' => $validated['name'],
             'username' => $validated['username'] ?: null,
-            'email' => $validated['email'],
-            'role_id' => (int) $validated['roleId'],
+            'email' => mb_strtolower($validated['email']),
+            'role_id' => $newRole->id,
             'is_active' => $validated['isActive'],
         ];
 
@@ -155,6 +176,27 @@ class Users extends Component
     {
         $this->reset('editingId', 'name', 'username', 'email', 'password', 'roleId', 'isActive');
         $this->resetValidation();
+    }
+
+    /**
+     * Only a super admin may edit a super admin's account.
+     */
+    private function ensureCanManage(User $user): void
+    {
+        abort_if($user->isSuperAdmin() && ! Auth::user()->isSuperAdmin(), 403);
+    }
+
+    private function wouldRemoveLastSuperAdmin(User $user, Role $newRole, bool $staysActive): bool
+    {
+        if (! $user->isSuperAdmin() || ! $user->is_active || ($newRole->is_super && $staysActive)) {
+            return false;
+        }
+
+        return ! User::query()
+            ->active()
+            ->whereKeyNot($user->id)
+            ->whereHas('role', fn ($query) => $query->where('is_super', true))
+            ->exists();
     }
 
     private function ensureAllowed(PermissionAction $action): void

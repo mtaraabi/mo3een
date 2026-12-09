@@ -65,6 +65,10 @@ class User extends Authenticatable
 
     public function hasPermission(Module $module, PermissionAction $action): bool
     {
+        if (! $this->is_active) {
+            return false;
+        }
+
         if ($this->isSuperAdmin()) {
             return true;
         }

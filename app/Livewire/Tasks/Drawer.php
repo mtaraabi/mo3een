@@ -13,6 +13,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -23,6 +24,10 @@ use Livewire\Component;
  */
 class Drawer extends Component
 {
+    /**
+     * Locked: the browser may only change it through open(), which checks access.
+     */
+    #[Locked]
     #[Url(as: 'task', except: null)]
     public ?int $taskId = null;
 
@@ -62,8 +67,10 @@ class Drawer extends Component
             return null;
         }
 
-        return Task::with(['project.members', 'project.sections', 'section', 'assignees', 'subtasks', 'creator', 'meeting'])
+        $task = Task::with(['project.members', 'project.sections', 'section', 'assignees', 'subtasks', 'creator', 'meeting'])
             ->find($this->taskId);
+
+        return $task !== null && Auth::user()->can('view', $task->project) ? $task : null;
     }
 
     #[Computed]
@@ -118,7 +125,7 @@ class Drawer extends Component
     public function updatedDescription(): void
     {
         $task = $this->editableTask();
-        $description = trim($this->description) ?: null;
+        $description = mb_substr(trim($this->description), 0, 10000) ?: null;
 
         if ($description !== $task->description) {
             $task->update(['description' => $description]);
@@ -129,7 +136,7 @@ class Drawer extends Component
 
     public function setStatus(string $status): void
     {
-        $wanted = TaskStatus::from($status);
+        $wanted = TaskStatus::tryFrom($status) ?? abort(422);
         $result = $this->workflow()->changeStatus($this->editableTask(), $wanted);
 
         if ($wanted === TaskStatus::Done && $result === TaskStatus::Review) {
@@ -166,7 +173,7 @@ class Drawer extends Component
     public function setPriority(string $priority): void
     {
         $task = $this->editableTask();
-        $task->update(['priority' => TaskPriority::from($priority)]);
+        $task->update(['priority' => TaskPriority::tryFrom($priority) ?? abort(422)]);
         $task->logActivity(Auth::user(), 'غيّر الأولوية إلى '.$task->priority->label());
         $this->changed();
     }

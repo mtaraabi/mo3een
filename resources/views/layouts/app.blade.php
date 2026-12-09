@@ -9,15 +9,12 @@
     </head>
     <body class="h-full bg-white font-sans text-slate-800 antialiased">
         <div x-data="{ sidebarOpen: false }" class="flex h-screen overflow-hidden">
-            <div class="hidden lg:block">
-                <x-sidebar />
-            </div>
+            <div x-cloak x-show="sidebarOpen" x-transition.opacity class="fixed inset-0 z-40 bg-slate-900/40 lg:hidden" @click="sidebarOpen = false"></div>
 
-            <div x-cloak x-show="sidebarOpen" class="fixed inset-0 z-40 flex lg:hidden">
-                <div class="fixed inset-0 bg-slate-900/40" @click="sidebarOpen = false"></div>
-                <div class="relative">
-                    <x-sidebar />
-                </div>
+            {{-- One sidebar: fixed and sliding on small screens, in the page flow on large ones. --}}
+            <div class="fixed inset-y-0 start-0 z-50 translate-x-full transition-transform duration-200 lg:static lg:h-full lg:translate-x-0"
+                :class="{ '!translate-x-0': sidebarOpen }">
+                <x-sidebar />
             </div>
 
             <main class="flex min-w-0 flex-1 flex-col overflow-hidden">

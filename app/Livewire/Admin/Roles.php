@@ -112,6 +112,8 @@ class Roles extends Component
 
         $role = $this->isNew ? new Role : Role::findOrFail($this->selectedId);
 
+        abort_if(($role->is_super || $validated['isSuper']) && ! Auth::user()->isSuperAdmin(), 403);
+
         if (! $this->isNew && $role->is_super && ! $validated['isSuper'] && Role::where('is_super', true)->count() === 1) {
             $this->addError('isSuper', 'لازم يبقى دور واحد على الأقل بكل الصلاحيات.');
 
@@ -136,6 +138,8 @@ class Roles extends Component
         abort_unless($this->can(PermissionAction::Delete), 403);
 
         $role = Role::withCount('users')->findOrFail($this->selectedId);
+
+        abort_if($role->is_super && ! Auth::user()->isSuperAdmin(), 403);
 
         if ($role->users_count > 0) {
             $this->dispatch('toast', message: 'ما تقدر تحذف دور عليه مستخدمين. انقلهم لدور ثاني أول.');

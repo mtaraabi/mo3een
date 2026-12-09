@@ -81,13 +81,14 @@ class MeetingParser
         $unknownSection = null;
         $dueDate = null;
 
-        $line = preg_replace_callback('/@([\p{L}\p{N}_.-]+)/u', function (array $match) use (&$assigneeIds, &$unknownMentions): string {
-            $user = $this->findUser($match[1]);
+        $line = preg_replace_callback(Mentions::PATTERN, function (array $match) use (&$assigneeIds, &$unknownMentions): string {
+            $handle = Mentions::clean($match[1]);
+            $user = $this->findUser($handle);
 
             if ($user !== null) {
                 $assigneeIds[] = $user['id'];
             } else {
-                $unknownMentions[] = $match[1];
+                $unknownMentions[] = $handle;
             }
 
             return '';
@@ -198,14 +199,23 @@ class MeetingParser
     }
 
     /**
+     * Match by handle first. Fall back to the start of the name only when exactly one person fits,
+     * so "@محمد" never lands on the wrong Mohammed.
+     *
      * @return array{id: int, name: string, handle: string}|null
      */
     private function findUser(string $handle): ?array
     {
-        $needle = $this->normalize(str_replace('_', ' ', $handle));
+        $byHandle = $this->users->first(fn (array $user): bool => Mentions::same($user['handle'], $handle));
 
-        return $this->users->first(fn (array $user): bool => $this->normalize(str_replace('_', ' ', $user['handle'])) === $needle)
-            ?? $this->users->first(fn (array $user): bool => Str::startsWith($this->normalize($user['name'] ?? ''), $needle));
+        if ($byHandle !== null) {
+            return $byHandle;
+        }
+
+        $needle = Mentions::normalize($handle);
+        $byName = $this->users->filter(fn (array $user): bool => Str::startsWith(Mentions::normalize($user['name']), $needle));
+
+        return $byName->count() === 1 ? $byName->first() : null;
     }
 
     /**
@@ -213,16 +223,6 @@ class MeetingParser
      */
     private function findSection(string $name): ?array
     {
-        $needle = $this->normalize(str_replace('_', ' ', $name));
-
-        return $this->sections->first(fn (array $section): bool => $this->normalize($section['name']) === $needle);
-    }
-
-    /**
-     * Loosen Arabic spelling differences (أ/إ/آ → ا, ة → ه, ى → ي) for matching.
-     */
-    private function normalize(string $value): string
-    {
-        return mb_strtolower(strtr(trim($value), ['أ' => 'ا', 'إ' => 'ا', 'آ' => 'ا', 'ة' => 'ه', 'ى' => 'ي']));
+        return $this->sections->first(fn (array $section): bool => Mentions::same($section['name'], $name));
     }
 }

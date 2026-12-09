@@ -12,6 +12,19 @@
         <span>الحالة</span>
     </div>
 
+    @if ($tasksBySection->has(''))
+        <div wire:key="section-none" class="mt-4">
+            <div class="flex items-center gap-2 px-1 py-1.5">
+                <span class="size-2.5 rounded-[3px] bg-slate-300"></span>
+                <span class="font-semibold text-slate-500">بدون قسم</span>
+                <span class="text-xs text-slate-400">{{ $tasksBySection->get('')->count() }}</span>
+            </div>
+            @foreach ($tasksBySection->get('') as $task)
+                @include('livewire.projects.partials.list-row', ['task' => $task, 'columns' => $columns])
+            @endforeach
+        </div>
+    @endif
+
     @foreach ($this->sections as $section)
         @php
             $sectionTasks = $tasksBySection->get($section->id, collect());

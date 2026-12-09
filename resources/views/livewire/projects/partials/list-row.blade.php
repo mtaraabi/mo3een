@@ -19,6 +19,9 @@
             @class(['min-w-0 truncate text-start text-sm hover:text-slate-950', 'text-slate-400 line-through' => $task->isDone(), 'text-slate-800' => ! $task->isDone()])>
             {{ $task->title }}
         </button>
+        @if ($task->due_date)
+            <span @class(['shrink-0 text-[11px] md:hidden', 'text-rose-600' => $task->isOverdue(), 'text-slate-400' => ! $task->isOverdue()])>{{ $task->dueLabel() }}</span>
+        @endif
         @if ($task->subtasks_count > 0)
             <span class="flex shrink-0 items-center gap-0.5 text-[11px] text-slate-400"><x-icon name="subtasks" class="size-3.5" />{{ $task->done_subtasks_count }}/{{ $task->subtasks_count }}</span>
         @endif

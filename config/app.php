@@ -80,6 +80,21 @@ return [
 
     'locale' => env('APP_LOCALE', 'en'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | First Admin Account
+    |--------------------------------------------------------------------------
+    |
+    | Used by the AdminSeeder to create the first system admin.
+    |
+    */
+
+    'admin' => [
+        'name' => env('ADMIN_NAME', 'محمد العرابي'),
+        'email' => env('ADMIN_EMAIL', 'admin@rrt.sa'),
+        'password' => env('ADMIN_PASSWORD', 'password'),
+    ],
+
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),

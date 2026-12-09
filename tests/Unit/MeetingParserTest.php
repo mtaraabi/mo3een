@@ -82,6 +82,30 @@ class MeetingParserTest extends TestCase
         $this->assertSame('تسليم التقرير', $task['title']);
     }
 
+    public function test_punctuation_after_a_mention_still_matches(): void
+    {
+        $task = $this->parser()->parse('راجع التصميم يا @فيصل.')['tasks'][0];
+
+        $this->assertSame([1], $task['assignee_ids']);
+        $this->assertSame([], $task['unknown_mentions']);
+    }
+
+    public function test_a_first_name_shared_by_two_people_is_not_guessed(): void
+    {
+        $parser = new MeetingParser(
+            users: collect([
+                ['id' => 1, 'name' => 'محمد العرابي', 'handle' => 'محمد_ع'],
+                ['id' => 2, 'name' => 'محمد عبدالجليل', 'handle' => 'محمد_ج'],
+                ['id' => 3, 'name' => 'سارة خالد', 'handle' => 'sara'],
+            ]),
+            sections: collect(),
+            today: CarbonImmutable::parse('2026-12-09'),
+        );
+
+        $this->assertSame(['محمد'], $parser->parse('مهمة @محمد')['tasks'][0]['unknown_mentions']);
+        $this->assertSame([3], $parser->parse('مهمة @سارة')['tasks'][0]['assignee_ids']);
+    }
+
     public function test_an_invalid_date_stays_in_the_title(): void
     {
         $task = $this->parser()->parse('تحديث 31/02 @فيصل')['tasks'][0];

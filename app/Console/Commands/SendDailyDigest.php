@@ -20,7 +20,8 @@ class SendDailyDigest extends Command
         User::active()->each(function (User $user) use (&$sent): void {
             $tasks = Task::query()
                 ->open()
-                ->whereHas('assignees', fn ($query) => $query->whereKey($user->id))
+                ->assignedTo($user)
+                ->inActiveProjectsVisibleTo($user)
                 ->whereDate('due_date', '<=', today())
                 ->with('project')
                 ->orderBy('due_date')

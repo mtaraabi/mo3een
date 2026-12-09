@@ -16,6 +16,14 @@ use App\Models\User;
  */
 class ProjectPolicy
 {
+    /**
+     * A deactivated user can do nothing, even on a page they still have open.
+     */
+    public function before(User $user): ?bool
+    {
+        return $user->is_active ? null : false;
+    }
+
     public function view(User $user, Project $project): bool
     {
         if ($project->roleFor($user) !== null) {

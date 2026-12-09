@@ -36,7 +36,8 @@ class Sidebar extends Component
 
         $this->overdueCount = Task::query()
             ->open()
-            ->whereHas('assignees', fn ($query) => $query->whereKey($this->user->id))
+            ->assignedTo($this->user)
+            ->inActiveProjectsVisibleTo($this->user)
             ->whereDate('due_date', '<', today())
             ->count();
 

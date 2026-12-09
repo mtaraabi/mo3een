@@ -155,7 +155,11 @@ class Show extends Component
             return;
         }
 
-        [$type, $value] = explode('-', $key, 2);
+        if (! preg_match('/^(section|status)-([a-z0-9_]+)$/', $key, $parts)) {
+            abort(422);
+        }
+
+        [, $type, $value] = $parts;
 
         $section = $type === 'section'
             ? $this->project->sections()->findOrFail((int) $value)
@@ -185,7 +189,7 @@ class Show extends Component
     public function setStatus(int $taskId, string $status): void
     {
         $task = $this->findTask($taskId);
-        $wanted = TaskStatus::from($status);
+        $wanted = TaskStatus::tryFrom($status) ?? abort(422);
         $result = $this->workflow()->changeStatus($task, $wanted);
 
         if ($wanted === TaskStatus::Done && $result === TaskStatus::Review) {
@@ -198,7 +202,7 @@ class Show extends Component
     public function setPriority(int $taskId, string $priority): void
     {
         $task = $this->findTask($taskId);
-        $task->update(['priority' => TaskPriority::from($priority)]);
+        $task->update(['priority' => TaskPriority::tryFrom($priority) ?? abort(422)]);
         $task->logActivity(Auth::user(), 'غيّر الأولوية إلى '.$task->priority->label());
         $this->refreshTasks();
     }
@@ -247,7 +251,7 @@ class Show extends Component
     public function sortInStatus(int|string $taskId, int $position, string $status): void
     {
         $task = $this->findTask((int) $taskId);
-        $result = $this->workflow()->changeStatus($task, TaskStatus::from($status));
+        $result = $this->workflow()->changeStatus($task, TaskStatus::tryFrom($status) ?? abort(422));
 
         if ($result->value !== $status) {
             $this->dispatch('toast', message: 'هذا المشروع يحتاج مراجعة، فالمهمة انتقلت لـ"مراجعة"');
@@ -299,7 +303,7 @@ class Show extends Component
     {
         $this->authorize('update', $this->project);
 
-        $this->project->sections()->whereKey($sectionId)->update(['color' => Color::from($color)]);
+        $this->project->sections()->whereKey($sectionId)->update(['color' => Color::tryFrom($color) ?? abort(422)]);
         $this->refreshTasks();
     }
 

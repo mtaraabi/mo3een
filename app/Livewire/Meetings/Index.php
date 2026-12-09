@@ -64,6 +64,7 @@ class Index extends Component
     {
         return Project::visibleTo(Auth::user())
             ->whereNull('archived_at')
+            ->with('members')
             ->orderBy('name')
             ->get()
             ->filter(fn (Project $project): bool => Auth::user()->can('createTasks', $project))

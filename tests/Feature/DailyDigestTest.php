@@ -18,7 +18,7 @@ class DailyDigestTest extends TestCase
     {
         Notification::fake();
 
-        $busy = User::factory()->create();
+        $busy = $this->userWithPermissions(['projects.view']);
         $free = User::factory()->create();
 
         $overdue = Task::factory()->create(['due_date' => today()->subDays(2)]);

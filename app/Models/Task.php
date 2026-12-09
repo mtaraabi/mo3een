@@ -72,6 +72,19 @@ class Task extends Model
         return $this->hasMany(Activity::class)->latest();
     }
 
+    public function scopeAssignedTo(Builder $query, User $user): void
+    {
+        $query->whereHas('assignees', fn (Builder $assignees) => $assignees->whereKey($user->id));
+    }
+
+    /**
+     * Only tasks in active (not archived) projects the user can still see.
+     */
+    public function scopeInActiveProjectsVisibleTo(Builder $query, User $user): void
+    {
+        $query->whereHas('project', fn (Builder $projects) => $projects->visibleTo($user)->whereNull('archived_at'));
+    }
+
     public function scopeOpen(Builder $query): void
     {
         $query->where('status', '!=', TaskStatus::Done);

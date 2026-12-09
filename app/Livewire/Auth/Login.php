@@ -25,6 +25,7 @@ class Login extends Component
 
     public function login(): void
     {
+        $this->email = mb_strtolower(trim($this->email));
         $this->validate();
 
         $throttleKey = Str::lower($this->email).'|'.request()->ip();

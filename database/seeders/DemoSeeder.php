@@ -19,7 +19,7 @@ class DemoSeeder extends Seeder
 {
     public function run(): void
     {
-        $admin = User::where('email', env('ADMIN_EMAIL', 'admin@rrt.sa'))->firstOrFail();
+        $admin = User::where('email', config('app.admin.email'))->firstOrFail();
         $employeeRole = Role::where('name', 'موظف')->first();
 
         $ahmed = User::updateOrCreate(['email' => 'ahmed@rrt.sa'], [

@@ -68,11 +68,13 @@
     </nav>
 
     <div class="flex items-center gap-2.5 border-t border-slate-200 px-4 py-3">
-        <x-avatar :user="$user" />
-        <div class="min-w-0 flex-1">
-            <div class="truncate text-sm font-medium text-slate-800">{{ $user->name }}</div>
-            <div class="truncate text-[11px] text-slate-500">{{ $user->role?->name ?? 'بدون دور' }}</div>
-        </div>
+        <a href="{{ route('profile') }}" wire:navigate class="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg hover:opacity-80" title="حسابي">
+            <x-avatar :user="$user" />
+            <div class="min-w-0 flex-1">
+                <div class="truncate text-sm font-medium text-slate-800">{{ $user->name }}</div>
+                <div class="truncate text-[11px] text-slate-500">{{ $user->role?->name ?? 'بدون دور' }}</div>
+            </div>
+        </a>
         <form method="POST" action="{{ route('logout') }}">
             @csrf
             <button type="submit" class="rounded p-1.5 text-slate-400 hover:bg-slate-200 hover:text-slate-700" title="تسجيل الخروج" aria-label="تسجيل الخروج">

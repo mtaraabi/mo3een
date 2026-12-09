@@ -37,8 +37,8 @@ class MyTasks extends Component
 
         return Task::query()
             ->open()
-            ->whereHas('assignees', fn (Builder $query) => $query->whereKey($user->id))
-            ->whereHas('project', fn (Builder $query) => $query->visibleTo($user)->whereNull('archived_at'))
+            ->assignedTo($user)
+            ->inActiveProjectsVisibleTo($user)
             ->with(['project', 'assignees'])
             ->orderByRaw('due_date is null')
             ->orderBy('due_date')
@@ -60,6 +60,7 @@ class MyTasks extends Component
 
         return Task::query()
             ->whereIn('project_id', $ownedProjectIds)
+            ->inActiveProjectsVisibleTo(Auth::user())
             ->where('status', TaskStatus::Review)
             ->with(['project', 'assignees'])
             ->latest('updated_at')

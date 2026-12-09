@@ -1,0 +1,37 @@
+<?php
+
+namespace App\Livewire;
+
+use Illuminate\Contracts\View\View;
+use Illuminate\Notifications\DatabaseNotification;
+use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\Title;
+use Livewire\Component;
+use Livewire\WithPagination;
+
+#[Title('الإشعارات')]
+class Notifications extends Component
+{
+    use WithPagination;
+
+    public function openNotification(string $id): void
+    {
+        /** @var DatabaseNotification $notification */
+        $notification = Auth::user()->notifications()->findOrFail($id);
+        $notification->markAsRead();
+
+        $this->redirect($notification->data['url'] ?? route('my-tasks'), navigate: true);
+    }
+
+    public function markAllAsRead(): void
+    {
+        Auth::user()->unreadNotifications->markAsRead();
+    }
+
+    public function render(): View
+    {
+        return view('livewire.notifications', [
+            'notifications' => Auth::user()->notifications()->paginate(25),
+        ]);
+    }
+}

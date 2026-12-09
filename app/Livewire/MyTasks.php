@@ -1,0 +1,114 @@
+<?php
+
+namespace App\Livewire;
+
+use App\Enums\ProjectRole;
+use App\Enums\TaskStatus;
+use App\Models\Project;
+use App\Models\Task;
+use App\Support\TaskWorkflow;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection as SupportCollection;
+use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\Computed;
+use Livewire\Attributes\On;
+use Livewire\Attributes\Title;
+use Livewire\Component;
+
+#[Title('مهامي')]
+class MyTasks extends Component
+{
+    #[On('task-updated')]
+    public function refreshTasks(): void
+    {
+        unset($this->tasks, $this->awaitingReview);
+    }
+
+    /**
+     * Open tasks assigned to me in projects I can still see.
+     *
+     * @return Collection<int, Task>
+     */
+    #[Computed]
+    public function tasks(): Collection
+    {
+        $user = Auth::user();
+
+        return Task::query()
+            ->open()
+            ->whereHas('assignees', fn (Builder $query) => $query->whereKey($user->id))
+            ->whereHas('project', fn (Builder $query) => $query->visibleTo($user)->whereNull('archived_at'))
+            ->with(['project', 'assignees'])
+            ->orderByRaw('due_date is null')
+            ->orderBy('due_date')
+            ->get();
+    }
+
+    /**
+     * Tasks waiting in "review" in projects I own.
+     *
+     * @return Collection<int, Task>
+     */
+    #[Computed]
+    public function awaitingReview(): Collection
+    {
+        $ownedProjectIds = Project::whereHas('members', fn (Builder $query) => $query
+            ->whereKey(Auth::id())
+            ->where('project_user.role', ProjectRole::Owner->value))
+            ->pluck('id');
+
+        return Task::query()
+            ->whereIn('project_id', $ownedProjectIds)
+            ->where('status', TaskStatus::Review)
+            ->with(['project', 'assignees'])
+            ->latest('updated_at')
+            ->get();
+    }
+
+    /**
+     * @return SupportCollection<string, array{label: string, icon: string, tasks: Collection<int, Task>, collapsed: bool, tone: string}>
+     */
+    #[Computed]
+    public function groups(): SupportCollection
+    {
+        $endOfWeek = today()->addDays(7);
+
+        $groups = [
+            'overdue' => ['label' => 'متأخرة', 'icon' => 'alert', 'tone' => 'text-rose-600', 'collapsed' => false],
+            'today' => ['label' => 'اليوم', 'icon' => 'sun', 'tone' => 'text-slate-800', 'collapsed' => false],
+            'week' => ['label' => 'خلال الأسبوع', 'icon' => 'calendar', 'tone' => 'text-slate-800', 'collapsed' => false],
+            'later' => ['label' => 'لاحقاً', 'icon' => 'clock', 'tone' => 'text-slate-600', 'collapsed' => true],
+            'none' => ['label' => 'بدون تاريخ', 'icon' => 'calendar', 'tone' => 'text-slate-600', 'collapsed' => true],
+        ];
+
+        $buckets = $this->tasks->groupBy(fn (Task $task): string => match (true) {
+            $task->due_date === null => 'none',
+            $task->due_date->isBefore(today()) => 'overdue',
+            $task->due_date->isToday() => 'today',
+            $task->due_date->lte($endOfWeek) => 'week',
+            default => 'later',
+        });
+
+        return collect($groups)->map(fn (array $group, string $key): array => [
+            ...$group,
+            'tasks' => $buckets->get($key, new Collection),
+        ]);
+    }
+
+    public function toggleComplete(int $taskId): void
+    {
+        $task = Task::with('project')->findOrFail($taskId);
+        $this->authorize('updateTasks', $task->project);
+
+        $result = (new TaskWorkflow(Auth::user()))->toggleComplete($task);
+
+        if ($result === TaskStatus::Review) {
+            $this->dispatch('toast', message: 'المهمة انتقلت للمراجعة وبيوصل إشعار لمالك المشروع');
+        } else {
+            $this->dispatch('toast', message: 'أحسنت، المهمة انتهت');
+        }
+
+        $this->refreshTasks();
+    }
+}

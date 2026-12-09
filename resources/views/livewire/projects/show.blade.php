@@ -1,0 +1,95 @@
+<div class="flex min-h-full flex-col">
+    {{-- Header --}}
+    <div class="border-b border-slate-200 px-6 pt-5">
+        <div class="flex flex-wrap items-center gap-3">
+            <span class="size-3.5 rounded-[4px] {{ $project->color->dotClasses() }}"></span>
+            <h1 class="text-lg font-semibold text-slate-900">{{ $project->name }}</h1>
+            @unless ($project->isPublic())
+                <span class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">
+                    <x-icon name="lock" class="size-3.5" /> خاص
+                </span>
+            @endunless
+            @if ($project->review_required)
+                <span class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-700">
+                    <x-icon name="eye" class="size-3.5" /> يحتاج مراجعة
+                </span>
+            @endif
+
+            <div class="ms-auto flex items-center gap-2">
+                <x-avatars :users="$this->members" :max="5" />
+                @if ($this->canManage)
+                    <a href="{{ route('projects.settings', $project) }}" wire:navigate class="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800" title="إعدادات المشروع">
+                        <x-icon name="settings" />
+                    </a>
+                @endif
+            </div>
+        </div>
+
+        {{-- View tabs --}}
+        <div class="mt-4 flex items-end gap-5 text-sm">
+            <button type="button" wire:click="$set('view', 'list')"
+                @class(['-mb-px flex items-center gap-1.5 border-b-2 pb-2.5', 'border-slate-900 font-medium text-slate-900' => $view === 'list', 'border-transparent text-slate-500 hover:text-slate-800' => $view !== 'list'])>
+                <x-icon name="list" class="size-4" /> List
+            </button>
+            <button type="button" wire:click="$set('view', 'board')"
+                @class(['-mb-px flex items-center gap-1.5 border-b-2 pb-2.5', 'border-slate-900 font-medium text-slate-900' => $view === 'board', 'border-transparent text-slate-500 hover:text-slate-800' => $view !== 'board'])>
+                <x-icon name="board" class="size-4" /> Board
+            </button>
+            <span class="flex cursor-not-allowed items-center gap-1.5 border-b-2 border-transparent pb-2.5 text-slate-300" title="قريباً">
+                <x-icon name="calendar" class="size-4" /> Calendar
+            </span>
+        </div>
+    </div>
+
+    {{-- Toolbar --}}
+    <div class="flex flex-wrap items-center gap-2 px-6 py-3">
+        <x-dropdown width="w-56">
+            <x-slot:trigger>
+                <button type="button" @class(['inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs', 'border-slate-900 bg-slate-900 text-white' => $assignee !== '', 'border-slate-200 text-slate-600 hover:bg-slate-50' => $assignee === ''])>
+                    <x-icon name="user" class="size-4" />
+                    @if ($assignee === '')
+                        المكلف: الكل
+                    @elseif ($assignee === 'me')
+                        مهامي فقط
+                    @else
+                        {{ $this->members->firstWhere('id', (int) $assignee)?->name ?? 'المكلف' }}
+                    @endif
+                    <x-icon name="chevron-down" class="size-3.5" />
+                </button>
+            </x-slot:trigger>
+            <x-dropdown-item wire:click="$set('assignee', '')" :active="$assignee === ''">الكل</x-dropdown-item>
+            <x-dropdown-item wire:click="$set('assignee', 'me')" :active="$assignee === 'me'">مهامي فقط</x-dropdown-item>
+            <div class="my-1 border-t border-slate-100"></div>
+            @foreach ($this->members as $member)
+                <x-dropdown-item wire:click="$set('assignee', '{{ $member->id }}')" :active="$assignee === (string) $member->id" wire:key="filter-member-{{ $member->id }}">
+                    <x-avatar :user="$member" size="sm" class="ring-0" /> {{ $member->name }}
+                </x-dropdown-item>
+            @endforeach
+        </x-dropdown>
+
+        @if ($view === 'list')
+            <button type="button" wire:click="$toggle('showDone')" @class(['inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs', 'border-slate-200 text-slate-600 hover:bg-slate-50'])>
+                <x-icon name="check-circle" class="size-4" /> {{ $showDone ? 'إخفاء المنتهي' : 'إظهار المنتهي' }}
+            </button>
+        @else
+            <select wire:model.live="sectionFilter" class="h-8 rounded-lg border border-slate-200 px-2 text-xs text-slate-600">
+                <option value="">القسم: الكل</option>
+                @foreach ($this->sections as $section)
+                    <option value="{{ $section->id }}" wire:key="section-filter-{{ $section->id }}">{{ $section->name }}</option>
+                @endforeach
+            </select>
+        @endif
+
+        <span wire:loading class="text-xs text-slate-400">جاري التحديث…</span>
+    </div>
+
+    <div wire:loading.class="opacity-60" wire:target="view" class="flex-1">
+        @if ($view === 'board')
+            @include('livewire.projects.partials.board')
+        @else
+            @include('livewire.projects.partials.list')
+        @endif
+    </div>
+
+    <livewire:tasks.drawer />
+</div>

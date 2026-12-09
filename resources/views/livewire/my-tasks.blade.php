@@ -1,0 +1,54 @@
+@php
+    $user = auth()->user();
+    $hour = now()->hour;
+    $greeting = $hour < 12 ? 'صباح الخير' : 'مساء الخير';
+@endphp
+
+<div class="mx-auto max-w-4xl px-6 py-6">
+    <h1 class="text-xl font-semibold text-slate-900">{{ $greeting }} يا {{ \Illuminate\Support\Str::of($user->name)->explode(' ')->first() }}</h1>
+    <p class="mt-0.5 text-sm text-slate-500">{{ now()->translatedFormat('l، j F') }}</p>
+
+    <div class="mt-5 grid grid-cols-3 gap-3">
+        <div class="rounded-xl bg-slate-50 p-4">
+            <div class="text-xs text-slate-500">متأخرة</div>
+            <div @class(['mt-1 text-2xl font-semibold', 'text-rose-600' => $this->groups['overdue']['tasks']->isNotEmpty(), 'text-slate-900' => $this->groups['overdue']['tasks']->isEmpty()])>{{ $this->groups['overdue']['tasks']->count() }}</div>
+        </div>
+        <div class="rounded-xl bg-slate-50 p-4">
+            <div class="text-xs text-slate-500">اليوم</div>
+            <div class="mt-1 text-2xl font-semibold text-slate-900">{{ $this->groups['today']['tasks']->count() }}</div>
+        </div>
+        <div class="rounded-xl bg-slate-50 p-4">
+            <div class="text-xs text-slate-500">تنتظر مراجعتي</div>
+            <div @class(['mt-1 text-2xl font-semibold', 'text-amber-600' => $this->awaitingReview->isNotEmpty(), 'text-slate-900' => $this->awaitingReview->isEmpty()])>{{ $this->awaitingReview->count() }}</div>
+        </div>
+    </div>
+
+    @if ($this->awaitingReview->isNotEmpty())
+        <section class="mt-6">
+            <h2 class="mb-1 flex items-center gap-1.5 text-sm font-semibold text-amber-700"><x-icon name="eye" class="size-4" /> تنتظر مراجعتي</h2>
+            @foreach ($this->awaitingReview as $task)
+                @include('livewire.partials.my-task-row', ['task' => $task, 'showCheck' => false])
+            @endforeach
+        </section>
+    @endif
+
+    @foreach ($this->groups as $key => $group)
+        <section x-data="{ collapsed: @js($group['collapsed']) }" wire:key="group-{{ $key }}" class="mt-6">
+            <button type="button" @click="collapsed = ! collapsed" class="mb-1 flex items-center gap-1.5 text-sm font-semibold {{ $group['tone'] }}">
+                <x-icon name="chevron-down" class="size-4 transition" x-bind:class="collapsed && '-rotate-90 rtl:rotate-90'" />
+                <x-icon :name="$group['icon']" class="size-4" />
+                {{ $group['label'] }}
+                <span class="font-normal text-slate-400">{{ $group['tasks']->count() }}</span>
+            </button>
+            <div x-show="! collapsed">
+                @forelse ($group['tasks'] as $task)
+                    @include('livewire.partials.my-task-row', ['task' => $task, 'showCheck' => true])
+                @empty
+                    <p class="border-b border-slate-100 py-2 ps-6 text-sm text-slate-400">ما فيه مهام هنا</p>
+                @endforelse
+            </div>
+        </section>
+    @endforeach
+
+    <livewire:tasks.drawer />
+</div>

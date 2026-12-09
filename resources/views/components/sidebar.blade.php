@@ -1,0 +1,83 @@
+@php
+    $link = fn (bool $active) => $active
+        ? 'flex items-center gap-2.5 rounded-lg bg-slate-200/70 px-2.5 py-1.5 text-sm font-medium text-slate-900'
+        : 'flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm text-slate-600 hover:bg-slate-200/50 hover:text-slate-900';
+@endphp
+
+<aside class="flex h-full w-60 flex-col border-e border-slate-200 bg-slate-50">
+    <div class="flex items-center gap-2 px-4 py-4">
+        <span class="flex size-8 items-center justify-center rounded-lg bg-slate-900 text-sm font-semibold text-white">م</span>
+        <div>
+            <div class="text-sm font-semibold text-slate-900">معين</div>
+            <div class="text-[11px] text-slate-500">رواد الترميز</div>
+        </div>
+    </div>
+
+    <nav class="flex-1 space-y-0.5 overflow-y-auto px-2.5">
+        <a href="{{ route('my-tasks') }}" wire:navigate class="{{ $link(request()->routeIs('my-tasks')) }}">
+            <x-icon name="check-circle" class="size-[18px]" /> مهامي
+            @if ($overdueCount > 0)
+                <span class="ms-auto rounded-full bg-rose-100 px-1.5 text-[11px] font-medium text-rose-700">{{ $overdueCount }}</span>
+            @endif
+        </a>
+        <a href="{{ route('projects.index') }}" wire:navigate class="{{ $link(request()->routeIs('projects.index')) }}">
+            <x-icon name="folder" class="size-[18px]" /> المشاريع
+        </a>
+        @if ($can(\App\Enums\Module::Meetings))
+            <a href="{{ route('meetings.index') }}" wire:navigate class="{{ $link(request()->routeIs('meetings.*')) }}">
+                <x-icon name="users" class="size-[18px]" /> الاجتماعات
+            </a>
+        @endif
+        <a href="{{ route('notifications') }}" wire:navigate class="{{ $link(request()->routeIs('notifications')) }}">
+            <x-icon name="bell" class="size-[18px]" /> الإشعارات
+            @if ($unreadCount > 0)
+                <span class="ms-auto rounded-full bg-sky-100 px-1.5 text-[11px] font-medium text-sky-700">{{ $unreadCount }}</span>
+            @endif
+        </a>
+
+        <div class="px-2.5 pt-5 pb-1 text-[11px] font-medium text-slate-400">المشاريع</div>
+        @foreach ($projects as $project)
+            <a href="{{ route('projects.show', $project) }}" wire:navigate wire:key="nav-project-{{ $project->id }}"
+                class="{{ $link(request()->route('project')?->id === $project->id) }}">
+                <span class="size-2.5 shrink-0 rounded-[3px] {{ $project->color->dotClasses() }}"></span>
+                <span class="truncate">{{ $project->name }}</span>
+                @unless ($project->isPublic())
+                    <x-icon name="lock" class="ms-auto size-3.5 text-slate-400" />
+                @endunless
+            </a>
+        @endforeach
+        @if ($can(\App\Enums\Module::Projects, \App\Enums\PermissionAction::Create))
+            <a href="{{ route('projects.index', ['create' => 1]) }}" wire:navigate class="{{ $link(false) }} text-slate-400">
+                <x-icon name="plus" class="size-[18px]" /> مشروع جديد
+            </a>
+        @endif
+
+        @if ($can(\App\Enums\Module::Users) || $can(\App\Enums\Module::Roles))
+            <div class="px-2.5 pt-5 pb-1 text-[11px] font-medium text-slate-400">الإدارة</div>
+            @if ($can(\App\Enums\Module::Users))
+                <a href="{{ route('admin.users') }}" wire:navigate class="{{ $link(request()->routeIs('admin.users')) }}">
+                    <x-icon name="user" class="size-[18px]" /> المستخدمين
+                </a>
+            @endif
+            @if ($can(\App\Enums\Module::Roles))
+                <a href="{{ route('admin.roles') }}" wire:navigate class="{{ $link(request()->routeIs('admin.roles')) }}">
+                    <x-icon name="shield" class="size-[18px]" /> الأدوار والصلاحيات
+                </a>
+            @endif
+        @endif
+    </nav>
+
+    <div class="flex items-center gap-2.5 border-t border-slate-200 px-4 py-3">
+        <x-avatar :user="$user" />
+        <div class="min-w-0 flex-1">
+            <div class="truncate text-sm font-medium text-slate-800">{{ $user->name }}</div>
+            <div class="truncate text-[11px] text-slate-500">{{ $user->role?->name ?? 'بدون دور' }}</div>
+        </div>
+        <form method="POST" action="{{ route('logout') }}">
+            @csrf
+            <button type="submit" class="rounded p-1.5 text-slate-400 hover:bg-slate-200 hover:text-slate-700" title="تسجيل الخروج" aria-label="تسجيل الخروج">
+                <x-icon name="logout" class="size-[18px]" />
+            </button>
+        </form>
+    </div>
+</aside>

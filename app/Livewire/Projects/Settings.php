@@ -74,7 +74,7 @@ class Settings extends Component
             'description' => ['nullable', 'string', 'max:2000'],
             'color' => ['required', Rule::enum(Color::class)],
             'visibility' => ['required', Rule::enum(ProjectVisibility::class)],
-            'defaultView' => ['required', Rule::in(['list', 'board'])],
+            'defaultView' => ['required', Rule::in(Show::VIEWS)],
             'reviewRequired' => ['boolean'],
         ], attributes: ['name' => 'اسم المشروع']);
 

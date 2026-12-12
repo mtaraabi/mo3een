@@ -71,7 +71,7 @@ class Index extends Component
             'color' => ['required', Rule::enum(Color::class)],
             'visibility' => ['required', Rule::enum(ProjectVisibility::class)],
             'template' => ['required', Rule::in(array_keys(Project::TEMPLATES))],
-            'defaultView' => ['required', Rule::in(['list', 'board'])],
+            'defaultView' => ['required', Rule::in(Show::VIEWS)],
             'reviewRequired' => ['boolean'],
         ], attributes: ['name' => 'اسم المشروع']);
 

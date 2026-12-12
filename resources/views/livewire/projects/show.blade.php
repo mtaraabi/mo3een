@@ -35,9 +35,10 @@
                 @class(['-mb-px flex items-center gap-1.5 border-b-2 pb-2.5', 'border-slate-900 font-medium text-slate-900' => $view === 'board', 'border-transparent text-slate-500 hover:text-slate-800' => $view !== 'board'])>
                 <x-icon name="board" class="size-4" /> Board
             </button>
-            <span class="flex cursor-not-allowed items-center gap-1.5 border-b-2 border-transparent pb-2.5 text-slate-300" title="قريباً">
+            <button type="button" wire:click="$set('view', 'calendar')"
+                @class(['-mb-px flex items-center gap-1.5 border-b-2 pb-2.5', 'border-slate-900 font-medium text-slate-900' => $view === 'calendar', 'border-transparent text-slate-500 hover:text-slate-800' => $view !== 'calendar'])>
                 <x-icon name="calendar" class="size-4" /> Calendar
-            </span>
+            </button>
         </div>
     </div>
 
@@ -96,6 +97,8 @@
     <div wire:loading.class="opacity-60" wire:target="view" class="flex-1">
         @if ($view === 'board')
             @include('livewire.projects.partials.board')
+        @elseif ($view === 'calendar')
+            @include('livewire.projects.partials.calendar')
         @else
             @include('livewire.projects.partials.list')
         @endif

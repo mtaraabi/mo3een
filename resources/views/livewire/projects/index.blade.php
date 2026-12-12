@@ -94,6 +94,7 @@
                     <select wire:model="defaultView" id="defaultView" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
                         <option value="list">List</option>
                         <option value="board">Board</option>
+                        <option value="calendar">Calendar</option>
                     </select>
                 </div>
             </div>

@@ -54,7 +54,7 @@ class QueryCountTest extends TestCase
         [$small, $smallOwner] = $this->projectWithTasks(3);
         [$large, $largeOwner] = $this->projectWithTasks(30);
 
-        foreach (['list', 'board'] as $view) {
+        foreach (['list', 'board', 'calendar'] as $view) {
             $smallCount = $this->countQueries(fn () => $this->actingAs($smallOwner)->get(route('projects.show', ['project' => $small, 'view' => $view]))->assertOk());
             $largeCount = $this->countQueries(fn () => $this->actingAs($largeOwner)->get(route('projects.show', ['project' => $large, 'view' => $view]))->assertOk());
 

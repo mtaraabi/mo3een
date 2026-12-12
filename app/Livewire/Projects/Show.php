@@ -11,9 +11,12 @@ use App\Models\Task;
 use App\Models\User;
 use App\Support\Positions;
 use App\Support\TaskWorkflow;
+use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
@@ -21,12 +24,16 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 
 /**
- * The project page. The same tasks are shown two ways:
+ * The project page. The same tasks are shown three ways:
  * - List: grouped by section (the project's phases or parts).
  * - Board: columns by status (new, in progress, review, done), each card tagged with its section.
+ * - Calendar: by due date, as a month or a week. Dragging a task to another day changes its date.
  */
 class Show extends Component
 {
+    /** @var array<int, string> */
+    public const VIEWS = ['list', 'board', 'calendar'];
+
     public Project $project;
 
     #[Url]
@@ -36,7 +43,7 @@ class Show extends Component
     #[Url(as: 'assignee', except: '')]
     public string $assignee = '';
 
-    /** Board only: show one section. */
+    /** Board and calendar: show one section. */
     #[Url(as: 'section', except: '')]
     public string $sectionFilter = '';
 
@@ -46,8 +53,16 @@ class Show extends Component
     /** Board only: the done column shows the latest few unless expanded. */
     public bool $showAllDone = false;
 
+    /** Calendar: 'month' or 'week'. */
+    #[Url(as: 'mode', except: 'month')]
+    public string $calendarMode = 'month';
+
+    /** Calendar: any day inside the shown month or week (Y-m-d). Empty means today. */
+    #[Url(as: 'date', except: '')]
+    public string $calendarDate = '';
+
     /**
-     * Quick-add inputs keyed by "section-{id}" in the list or "status-{value}" in the board.
+     * Quick-add inputs keyed by "section-{id}" in the list, "status-{value}" in the board or "date-{Y-m-d}" in the calendar.
      *
      * @var array<string, string>
      */
@@ -61,9 +76,13 @@ class Show extends Component
 
         $this->project = $project;
 
-        if (! in_array($this->view, ['list', 'board'], true)) {
+        if (! in_array($this->view, self::VIEWS, true)) {
             $savedView = $project->members()->whereKey(Auth::id())->first()?->pivot->view;
-            $this->view = $savedView ?: $project->default_view;
+            $this->view = in_array($savedView, self::VIEWS, true) ? $savedView : $project->default_view;
+        }
+
+        if (! in_array($this->calendarMode, ['month', 'week'], true)) {
+            $this->calendarMode = 'month';
         }
     }
 
@@ -72,7 +91,7 @@ class Show extends Component
      */
     public function updatedView(string $value): void
     {
-        if (! in_array($value, ['list', 'board'], true)) {
+        if (! in_array($value, self::VIEWS, true)) {
             $this->view = 'list';
 
             return;
@@ -86,7 +105,7 @@ class Show extends Component
     #[On('task-updated')]
     public function refreshTasks(): void
     {
-        unset($this->sections, $this->tasks);
+        unset($this->sections, $this->tasks, $this->calendarTasks, $this->undatedTasks);
     }
 
     /**
@@ -116,6 +135,149 @@ class Show extends Component
             ->when($this->view === 'list' && ! $this->showDone, fn (Builder $query) => $query->where('status', '!=', TaskStatus::Done))
             ->when($this->view === 'board' && $this->sectionFilter !== '', fn (Builder $query) => $query->where('section_id', (int) $this->sectionFilter))
             ->get();
+    }
+
+    /**
+     * The day the calendar is centred on.
+     */
+    #[Computed]
+    public function anchorDate(): CarbonImmutable
+    {
+        if (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $this->calendarDate, $parts) && checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1])) {
+            return CarbonImmutable::create((int) $parts[1], (int) $parts[2], (int) $parts[3]);
+        }
+
+        return CarbonImmutable::today();
+    }
+
+    /**
+     * Every day shown: whole weeks (Sunday to Saturday) covering the month, or one week.
+     *
+     * @return array<int, CarbonImmutable>
+     */
+    #[Computed]
+    public function calendarDays(): array
+    {
+        $anchor = $this->anchorDate;
+
+        [$start, $end] = $this->calendarMode === 'week'
+            ? [$anchor->startOfWeek(CarbonInterface::SUNDAY), $anchor->endOfWeek(CarbonInterface::SATURDAY)]
+            : [$anchor->startOfMonth()->startOfWeek(CarbonInterface::SUNDAY), $anchor->endOfMonth()->endOfWeek(CarbonInterface::SATURDAY)];
+
+        $days = [];
+
+        for ($day = $start->startOfDay(); $day->lte($end); $day = $day->addDay()) {
+            $days[] = $day;
+        }
+
+        return $days;
+    }
+
+    /**
+     * Title above the calendar, like "ديسمبر 2026" or "6 – 12 ديسمبر 2026".
+     */
+    #[Computed]
+    public function calendarTitle(): string
+    {
+        if ($this->calendarMode === 'month') {
+            return $this->anchorDate->translatedFormat('F Y');
+        }
+
+        $first = $this->calendarDays[0];
+        $last = $this->calendarDays[6];
+
+        return $first->month === $last->month
+            ? $first->format('j').' – '.$last->translatedFormat('j F Y')
+            : $first->translatedFormat('j F').' – '.$last->translatedFormat('j F Y');
+    }
+
+    /**
+     * Tasks due inside the shown days, done ones included (shown faded), grouped by date.
+     *
+     * @return \Illuminate\Support\Collection<string, Collection<int, Task>>
+     */
+    #[Computed]
+    public function calendarTasks(): \Illuminate\Support\Collection
+    {
+        $days = $this->calendarDays;
+
+        return $this->filteredCalendarQuery()
+            ->whereDate('due_date', '>=', $days[0])
+            ->whereDate('due_date', '<=', end($days))
+            ->orderByRaw("case when status = 'done' then 1 else 0 end")
+            ->orderByRaw("case priority when 'high' then 0 when 'medium' then 1 else 2 end")
+            ->orderBy('id')
+            ->get()
+            ->groupBy(fn (Task $task): string => $task->due_date->toDateString());
+    }
+
+    /**
+     * Open tasks without a date, to drag onto a day.
+     *
+     * @return Collection<int, Task>
+     */
+    #[Computed]
+    public function undatedTasks(): Collection
+    {
+        return $this->filteredCalendarQuery()
+            ->whereNull('due_date')
+            ->where('status', '!=', TaskStatus::Done)
+            ->orderBy('section_position')
+            ->get();
+    }
+
+    public function setCalendarMode(string $mode): void
+    {
+        $this->calendarMode = in_array($mode, ['month', 'week'], true) ? $mode : 'month';
+        unset($this->calendarDays, $this->calendarTitle, $this->calendarTasks);
+    }
+
+    /**
+     * Move the calendar one month or one week back (-1) or forward (1).
+     */
+    public function shiftCalendar(int $direction): void
+    {
+        $direction = $direction < 0 ? -1 : 1;
+        $anchor = $this->anchorDate;
+
+        $this->calendarDate = ($this->calendarMode === 'week' ? $anchor->addWeeks($direction) : $anchor->startOfMonth()->addMonths($direction))->toDateString();
+        $this->forgetCalendar();
+    }
+
+    public function calendarToday(): void
+    {
+        $this->calendarDate = '';
+        $this->forgetCalendar();
+    }
+
+    /**
+     * Open the week that contains a day (from "+N more" in the month view).
+     */
+    public function showWeekOf(string $date): void
+    {
+        $this->calendarMode = 'week';
+        $this->calendarDate = preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) ? $date : '';
+        $this->forgetCalendar();
+    }
+
+    /**
+     * Calendar drag and drop: a task was dropped on a day, or on "no date" ("none").
+     */
+    public function moveToDate(int|string $taskId, int $position, string $date): void
+    {
+        $task = $this->findTask((int) $taskId);
+        $newDate = $date === 'none' ? null : $date;
+
+        if ($newDate !== null) {
+            validator(['date' => $newDate], ['date' => ['date_format:Y-m-d']])->validate();
+        }
+
+        if ($task->due_date?->toDateString() !== $newDate) {
+            $task->update(['due_date' => $newDate]);
+            $task->logActivity(Auth::user(), $newDate ? 'نقل التاريخ إلى '.$task->due_date->translatedFormat('j F') : 'شال التاريخ');
+        }
+
+        $this->refreshTasks();
     }
 
     /**
@@ -155,11 +317,15 @@ class Show extends Component
             return;
         }
 
-        if (! preg_match('/^(section|status)-([a-z0-9_]+)$/', $key, $parts)) {
+        if (! preg_match('/^(section|status|date)-([a-z0-9_-]+)$/', $key, $parts)) {
             abort(422);
         }
 
         [, $type, $value] = $parts;
+
+        if ($type === 'date') {
+            validator(['date' => $value], ['date' => ['date_format:Y-m-d']])->validate();
+        }
 
         $section = $type === 'section'
             ? $this->project->sections()->findOrFail((int) $value)
@@ -168,7 +334,7 @@ class Show extends Component
         $status = $type === 'status' ? (TaskStatus::tryFrom($value) ?? TaskStatus::New) : TaskStatus::New;
         $assignees = $this->assignee === 'me' ? [Auth::id()] : [];
 
-        $this->workflow()->create($this->project, mb_substr($title, 0, 255), $section, $status, $assignees);
+        $this->workflow()->create($this->project, mb_substr($title, 0, 255), $section, $status, $assignees, $type === 'date' ? $value : null);
 
         $this->quickAdd[$key] = '';
         $this->refreshTasks();
@@ -376,6 +542,27 @@ class Show extends Component
     private function visibleGroup(): Builder
     {
         return $this->project->tasks()->getQuery()->whereKey($this->tasks->modelKeys());
+    }
+
+    /**
+     * Calendar tasks with the same filters as the other views.
+     *
+     * @return HasMany<Task, Project>
+     */
+    private function filteredCalendarQuery(): HasMany
+    {
+        return $this->project->tasks()
+            ->with(['assignees', 'section'])
+            ->when($this->assignee !== '', function (Builder $query): void {
+                $userId = $this->assignee === 'me' ? Auth::id() : (int) $this->assignee;
+                $query->whereHas('assignees', fn (Builder $assignees) => $assignees->whereKey($userId));
+            })
+            ->when($this->sectionFilter !== '', fn (Builder $query) => $query->where('section_id', (int) $this->sectionFilter));
+    }
+
+    private function forgetCalendar(): void
+    {
+        unset($this->anchorDate, $this->calendarDays, $this->calendarTitle, $this->calendarTasks);
     }
 
     private function workflow(): TaskWorkflow

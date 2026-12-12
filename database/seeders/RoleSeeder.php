@@ -21,6 +21,7 @@ class RoleSeeder extends Seeder
             ->syncPermissions([
                 'projects.view', 'projects.create', 'projects.update', 'projects.delete',
                 'tasks.view', 'tasks.create', 'tasks.update', 'tasks.delete',
+                'sprints.view', 'sprints.create', 'sprints.update', 'sprints.delete',
                 'meetings.view', 'meetings.create',
                 'users.view',
             ]);
@@ -29,6 +30,7 @@ class RoleSeeder extends Seeder
             ->syncPermissions([
                 'projects.view', 'projects.create',
                 'tasks.view', 'tasks.create', 'tasks.update',
+                'sprints.view',
                 'meetings.view',
             ]);
     }

@@ -3,10 +3,13 @@
 namespace App\Livewire\Projects;
 
 use App\Enums\Color;
+use App\Enums\Module;
+use App\Enums\PermissionAction;
 use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
 use App\Models\Project;
 use App\Models\Section;
+use App\Models\Sprint;
 use App\Models\Task;
 use App\Models\User;
 use App\Support\Positions;
@@ -52,6 +55,10 @@ class Show extends Component
 
     /** Board only: the done column shows the latest few unless expanded. */
     public bool $showAllDone = false;
+
+    /** Show only tasks in the active sprint (all views). */
+    #[Url(as: 'sprint', except: false)]
+    public bool $currentSprintOnly = false;
 
     /** Calendar: 'month' or 'week'. */
     #[Url(as: 'mode', except: 'month')]
@@ -138,7 +145,8 @@ class Show extends Component
     public function tasks(): Collection
     {
         return $this->project->tasks()
-            ->with(['assignees', 'section'])
+            ->with(['assignees', 'section', 'sprint'])
+            ->tap($this->applySprintFilter(...))
             ->withCount(['subtasks', 'comments', 'subtasks as done_subtasks_count' => fn (Builder $query) => $query->where('is_done', true)])
             ->when($this->assignee !== '', function (Builder $query): void {
                 $userId = $this->assignee === 'me' ? Auth::id() : (int) $this->assignee;
@@ -302,6 +310,25 @@ class Show extends Component
     public function members(): Collection
     {
         return $this->project->members()->active()->orderBy('name')->get();
+    }
+
+    #[Computed]
+    public function activeSprint(): ?Sprint
+    {
+        return Sprint::active();
+    }
+
+    /**
+     * The sprint the "plan" button opens: the active one, or the next planned one.
+     */
+    #[Computed]
+    public function sprintToPlan(): ?Sprint
+    {
+        if (! Auth::user()->hasPermission(Module::Sprints, PermissionAction::Update)) {
+            return null;
+        }
+
+        return $this->activeSprint ?? Sprint::open()->orderBy('starts_on')->first();
     }
 
     #[Computed]
@@ -567,12 +594,25 @@ class Show extends Component
     private function filteredCalendarQuery(): HasMany
     {
         return $this->project->tasks()
-            ->with(['assignees', 'section'])
+            ->with(['assignees', 'section', 'sprint'])
+            ->tap($this->applySprintFilter(...))
             ->when($this->assignee !== '', function (Builder $query): void {
                 $userId = $this->assignee === 'me' ? Auth::id() : (int) $this->assignee;
                 $query->whereHas('assignees', fn (Builder $assignees) => $assignees->whereKey($userId));
             })
             ->when($this->sectionFilter !== '', fn (Builder $query) => $query->where('section_id', (int) $this->sectionFilter));
+    }
+
+    /**
+     * Narrow a task query to the active sprint when that filter is on.
+     *
+     * @param  Builder<Task>|HasMany<Task, Project>  $query
+     */
+    private function applySprintFilter($query): void
+    {
+        if ($this->currentSprintOnly) {
+            $query->where('sprint_id', $this->activeSprint?->id ?? 0);
+        }
     }
 
     private function forgetCalendar(): void

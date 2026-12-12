@@ -6,6 +6,7 @@
     $weekdays = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
     $weekdayInitials = ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'];
     $monthLimit = 3;
+    $sprint = $this->activeSprint;
 @endphp
 
 <div class="px-6 pb-16">
@@ -19,6 +20,12 @@
         </div>
 
         <h2 class="text-base font-semibold text-slate-900">{{ $this->calendarTitle }}</h2>
+
+        @if ($sprint)
+            <span class="inline-flex items-center gap-1.5 text-xs text-slate-500">
+                <span class="h-1 w-4 rounded-full bg-sky-500"></span> أيام {{ $sprint->name }}
+            </span>
+        @endif
 
         <div class="ms-auto flex items-center gap-1">
             <x-button size="sm" wire:click="calendarToday">اليوم</x-button>
@@ -63,6 +70,7 @@
                             'group/day flex flex-col border-slate-100 p-1.5',
                             'border-b sm:border-b-0 sm:border-e sm:last:border-e-0 sm:min-h-[26rem]' => $isWeek,
                             'min-h-20 border-b border-e sm:min-h-28 [&:nth-child(7n)]:border-e-0' => ! $isWeek,
+                            'border-t-[3px] border-t-sky-400' => $sprint?->covers($day),
                             'bg-sky-50/50' => $day->isToday(),
                             'bg-slate-50/70' => ! $day->isToday() && ($outsideMonth || in_array($day->dayOfWeek, [5, 6], true)),
                         ])>

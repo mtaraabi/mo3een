@@ -2,12 +2,16 @@
 
 namespace App\Livewire\Tasks;
 
+use App\Enums\Module;
+use App\Enums\PermissionAction;
 use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
 use App\Models\Activity;
 use App\Models\Comment;
+use App\Models\Sprint;
 use App\Models\Task;
 use App\Models\User;
+use App\Support\SprintPlanner;
 use App\Support\TaskWorkflow;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
@@ -67,7 +71,7 @@ class Drawer extends Component
             return null;
         }
 
-        $task = Task::with(['project.members', 'project.sections', 'section', 'assignees', 'subtasks', 'creator', 'meeting'])
+        $task = Task::with(['project.members', 'project.sections', 'section', 'assignees', 'subtasks', 'creator', 'meeting', 'sprint'])
             ->find($this->taskId);
 
         return $task !== null && Auth::user()->can('view', $task->project) ? $task : null;
@@ -104,6 +108,51 @@ class Drawer extends Component
     public function members(): \Illuminate\Database\Eloquent\Collection
     {
         return $this->task?->project->members()->active()->orderBy('name')->get() ?? new \Illuminate\Database\Eloquent\Collection;
+    }
+
+    /**
+     * Open sprints the viewer may put this task in. Empty when they may not plan sprints.
+     *
+     * @return \Illuminate\Database\Eloquent\Collection<int, Sprint>
+     */
+    #[Computed]
+    public function sprints(): \Illuminate\Database\Eloquent\Collection
+    {
+        if (! $this->canUpdate || ! Auth::user()->hasPermission(Module::Sprints, PermissionAction::Update)) {
+            return new \Illuminate\Database\Eloquent\Collection;
+        }
+
+        return Sprint::open()->orderBy('starts_on')->get();
+    }
+
+    /**
+     * Put the task in a sprint (with the sprint's date rule) or take it out ('').
+     */
+    public function setSprint(string $sprintId): void
+    {
+        abort_unless(Auth::user()->hasPermission(Module::Sprints, PermissionAction::Update), 403);
+
+        $task = $this->editableTask();
+        $planner = new SprintPlanner(Auth::user());
+
+        if ($sprintId === '') {
+            if ($task->sprint_id !== null) {
+                $planner->remove($task);
+            }
+        } else {
+            $sprint = Sprint::open()->findOrFail((int) $sprintId);
+            $oldDate = $task->due_date?->toDateString();
+
+            if ($task->sprint_id !== $sprint->id) {
+                $planner->add($sprint, collect([$task]));
+            }
+
+            if ($oldDate !== $task->fresh()->due_date?->toDateString()) {
+                $this->dispatch('toast', message: 'تغير تاريخ المهمة إلى '.$task->fresh()->due_date->translatedFormat('j F').' عشان تكون داخل '.$sprint->name);
+            }
+        }
+
+        $this->changed();
     }
 
     public function updatedTitle(): void

@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
-    'project_id', 'section_id', 'meeting_id', 'created_by', 'title', 'description', 'status', 'priority',
+    'project_id', 'section_id', 'meeting_id', 'sprint_id', 'created_by', 'title', 'description', 'status', 'priority',
     'due_date', 'section_position', 'status_position', 'completed_at',
 ])]
 class Task extends Model
@@ -45,6 +45,11 @@ class Task extends Model
     public function meeting(): BelongsTo
     {
         return $this->belongsTo(Meeting::class);
+    }
+
+    public function sprint(): BelongsTo
+    {
+        return $this->belongsTo(Sprint::class);
     }
 
     public function creator(): BelongsTo

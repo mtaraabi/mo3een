@@ -6,7 +6,15 @@
 
 <div class="mx-auto max-w-4xl px-6 py-6">
     <h1 class="text-xl font-semibold text-slate-900">{{ $greeting }} يا {{ \Illuminate\Support\Str::of($user->name)->explode(' ')->first() }}</h1>
-    <p class="mt-0.5 text-sm text-slate-500">{{ now()->translatedFormat('l، j F') }}</p>
+    <div class="mt-0.5 flex flex-wrap items-center gap-3">
+        <p class="text-sm text-slate-500">{{ now()->translatedFormat('l، j F') }}</p>
+        @if ($this->activeSprint)
+            <button type="button" wire:click="$toggle('currentSprintOnly')"
+                @class(['ms-auto inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs', 'border-sky-600 bg-sky-600 text-white' => $currentSprintOnly, 'border-slate-200 text-slate-600 hover:bg-slate-50' => ! $currentSprintOnly])>
+                <x-icon name="flag" class="size-4" /> {{ $this->activeSprint->name }} فقط
+            </button>
+        @endif
+    </div>
 
     <div class="mt-5 grid grid-cols-3 gap-3">
         <div class="rounded-xl bg-slate-50 p-4">

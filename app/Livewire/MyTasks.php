@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Enums\ProjectRole;
 use App\Enums\TaskStatus;
 use App\Models\Project;
+use App\Models\Sprint;
 use App\Models\Task;
 use App\Support\TaskWorkflow;
 use Illuminate\Database\Eloquent\Builder;
@@ -14,11 +15,22 @@ use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Title;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 
 #[Title('مهامي')]
 class MyTasks extends Component
 {
+    /** Show only my tasks in the active sprint. */
+    #[Url(as: 'sprint', except: false)]
+    public bool $currentSprintOnly = false;
+
+    #[Computed]
+    public function activeSprint(): ?Sprint
+    {
+        return Sprint::active();
+    }
+
     #[On('task-updated')]
     public function refreshTasks(): void
     {
@@ -39,7 +51,8 @@ class MyTasks extends Component
             ->open()
             ->assignedTo($user)
             ->inActiveProjectsVisibleTo($user)
-            ->with(['project', 'assignees'])
+            ->when($this->currentSprintOnly, fn (Builder $query) => $query->where('sprint_id', $this->activeSprint?->id ?? 0))
+            ->with(['project', 'assignees', 'sprint'])
             ->orderByRaw('due_date is null')
             ->orderBy('due_date')
             ->get();

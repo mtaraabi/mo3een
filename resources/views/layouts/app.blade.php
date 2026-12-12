@@ -31,7 +31,8 @@
             </main>
         </div>
 
-        <div x-data="{ toasts: [] }"
+        <div x-data="{ toasts: @js(session('toast') ? [['id' => 1, 'message' => session('toast')]] : []) }"
+            x-init="if (toasts.length) setTimeout(() => toasts.shift(), 3500)"
             @toast.window="toasts.push({ id: Date.now(), message: $event.detail.message }); setTimeout(() => toasts.shift(), 3500)"
             class="pointer-events-none fixed bottom-4 start-1/2 z-[60] flex -translate-x-1/2 flex-col items-center gap-2 rtl:translate-x-1/2">
             <template x-for="toast in toasts" :key="toast.id">

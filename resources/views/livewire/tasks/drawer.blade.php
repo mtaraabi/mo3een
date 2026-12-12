@@ -159,6 +159,27 @@
                         </dd>
                     </div>
 
+                    @if ($this->sprints->isNotEmpty() || $task->sprint)
+                        <div class="grid grid-cols-[6rem_minmax(0,1fr)] items-center gap-2 py-1">
+                            <dt class="text-slate-500">الـ Sprint</dt>
+                            <dd>
+                                @if ($this->sprints->isNotEmpty())
+                                    <select wire:change="setSprint($event.target.value)" class="rounded border border-transparent px-1 py-0.5 text-sm hover:border-slate-200">
+                                        <option value="">بدون Sprint</option>
+                                        @foreach ($this->sprints as $sprintOption)
+                                            <option value="{{ $sprintOption->id }}" @selected($sprintOption->id === $task->sprint_id)>{{ $sprintOption->name }} ({{ $sprintOption->rangeLabel() }})</option>
+                                        @endforeach
+                                        @if ($task->sprint && ! $task->sprint->isOpen())
+                                            <option value="{{ $task->sprint_id }}" selected disabled>{{ $task->sprint->name }} (منتهي)</option>
+                                        @endif
+                                    </select>
+                                @elseif ($task->sprint)
+                                    <a href="{{ route('sprints.show', $task->sprint) }}" wire:navigate class="text-sky-700 hover:underline">{{ $task->sprint->name }}</a>
+                                @endif
+                            </dd>
+                        </div>
+                    @endif
+
                     @if ($task->meeting)
                         <div class="grid grid-cols-[6rem_minmax(0,1fr)] items-center gap-2 py-1">
                             <dt class="text-slate-500">من اجتماع</dt>

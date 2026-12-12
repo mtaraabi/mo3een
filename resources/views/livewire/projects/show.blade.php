@@ -91,6 +91,21 @@
             </select>
         @endif
 
+        @if ($this->activeSprint)
+            <button type="button" wire:click="$toggle('currentSprintOnly')"
+                @class(['inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs', 'border-sky-600 bg-sky-600 text-white' => $currentSprintOnly, 'border-slate-200 text-slate-600 hover:bg-slate-50' => ! $currentSprintOnly])
+                title="{{ $this->activeSprint->name }} ({{ $this->activeSprint->rangeLabel() }})">
+                <x-icon name="flag" class="size-4" /> Sprint الحالي
+            </button>
+        @endif
+
+        @if ($this->sprintToPlan && $this->canUpdate)
+            <a href="{{ route('sprints.plan', ['sprint' => $this->sprintToPlan, 'projects' => [$project->id]]) }}" wire:navigate
+                class="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs text-slate-500 hover:bg-slate-100 hover:text-slate-800">
+                <x-icon name="plus" class="size-4" /> تخطيط {{ $this->sprintToPlan->name }}
+            </a>
+        @endif
+
         <span wire:loading class="text-xs text-slate-400">جاري التحديث…</span>
     </div>
 

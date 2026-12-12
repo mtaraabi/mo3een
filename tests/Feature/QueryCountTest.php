@@ -4,7 +4,9 @@ namespace Tests\Feature;
 
 use App\Enums\ProjectRole;
 use App\Models\Project;
+use App\Models\Role;
 use App\Models\Section;
+use App\Models\Sprint;
 use App\Models\Task;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -65,5 +67,33 @@ class QueryCountTest extends TestCase
         $largeCount = $this->countQueries(fn () => $this->actingAs($largeOwner)->get(route('my-tasks'))->assertOk());
 
         $this->assertSame($smallCount, $largeCount, "my tasks: {$smallCount} queries with 3 tasks, {$largeCount} with 30");
+    }
+
+    public function test_the_sprint_and_planning_pages_do_not_grow_queries_per_task(): void
+    {
+        [$small, $smallOwner] = $this->projectWithTasks(3);
+        [$large, $largeOwner] = $this->projectWithTasks(30);
+
+        foreach ([[$small, $smallOwner], [$large, $largeOwner]] as [$project, $owner]) {
+            $owner->role_id = Role::factory()->super()->create()->id;
+            $owner->save();
+        }
+
+        $smallSprint = Sprint::factory()->create();
+        $largeSprint = Sprint::factory()->create();
+        Task::where('project_id', $small->id)->limit(2)->update(['sprint_id' => $smallSprint->id]);
+        Task::where('project_id', $large->id)->limit(20)->update(['sprint_id' => $largeSprint->id]);
+
+        foreach (['board', 'people'] as $tab) {
+            $smallCount = $this->countQueries(fn () => $this->actingAs($smallOwner)->get(route('sprints.show', ['sprint' => $smallSprint, 'tab' => $tab]))->assertOk());
+            $largeCount = $this->countQueries(fn () => $this->actingAs($largeOwner)->get(route('sprints.show', ['sprint' => $largeSprint, 'tab' => $tab]))->assertOk());
+
+            $this->assertSame($smallCount, $largeCount, "sprint {$tab}: {$smallCount} queries with 3 tasks, {$largeCount} with 30");
+        }
+
+        $smallCount = $this->countQueries(fn () => $this->actingAs($smallOwner)->get(route('sprints.plan', $smallSprint))->assertOk());
+        $largeCount = $this->countQueries(fn () => $this->actingAs($largeOwner)->get(route('sprints.plan', $largeSprint))->assertOk());
+
+        $this->assertSame($smallCount, $largeCount, "planning: {$smallCount} queries with 3 tasks, {$largeCount} with 30");
     }
 }

@@ -11,6 +11,9 @@ use App\Livewire\Profile;
 use App\Livewire\Projects\Index as ProjectsIndex;
 use App\Livewire\Projects\Settings as ProjectSettings;
 use App\Livewire\Projects\Show as ProjectShow;
+use App\Livewire\Sprints\Index as SprintsIndex;
+use App\Livewire\Sprints\Plan as SprintPlan;
+use App\Livewire\Sprints\Show as SprintShow;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -29,6 +32,10 @@ Route::middleware(['auth', 'active'])->group(function (): void {
     Route::livewire('/projects', ProjectsIndex::class)->name('projects.index');
     Route::livewire('/projects/{project}', ProjectShow::class)->name('projects.show');
     Route::livewire('/projects/{project}/settings', ProjectSettings::class)->name('projects.settings');
+
+    Route::livewire('/sprints', SprintsIndex::class)->name('sprints.index');
+    Route::livewire('/sprints/{sprint}', SprintShow::class)->name('sprints.show');
+    Route::livewire('/sprints/{sprint}/plan', SprintPlan::class)->name('sprints.plan');
 
     Route::livewire('/meetings', MeetingsIndex::class)->name('meetings.index');
     Route::livewire('/meetings/{meeting}', MeetingEditor::class)->name('meetings.show');

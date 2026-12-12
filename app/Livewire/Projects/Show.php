@@ -3,13 +3,17 @@
 namespace App\Livewire\Projects;
 
 use App\Enums\Color;
+use App\Enums\Module;
+use App\Enums\PermissionAction;
 use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
 use App\Models\Project;
 use App\Models\Section;
+use App\Models\Sprint;
 use App\Models\Task;
 use App\Models\User;
 use App\Support\Positions;
+use App\Support\SprintPlanner;
 use App\Support\TaskWorkflow;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -52,6 +56,10 @@ class Show extends Component
 
     /** Board only: the done column shows the latest few unless expanded. */
     public bool $showAllDone = false;
+
+    /** Show only tasks in the active sprint (all views). */
+    #[Url(as: 'sprint', except: false)]
+    public bool $currentSprintOnly = false;
 
     /** Calendar: 'month' or 'week'. */
     #[Url(as: 'mode', except: 'month')]
@@ -138,7 +146,8 @@ class Show extends Component
     public function tasks(): Collection
     {
         return $this->project->tasks()
-            ->with(['assignees', 'section'])
+            ->with(['assignees', 'section', 'sprint'])
+            ->tap($this->applySprintFilter(...))
             ->withCount(['subtasks', 'comments', 'subtasks as done_subtasks_count' => fn (Builder $query) => $query->where('is_done', true)])
             ->when($this->assignee !== '', function (Builder $query): void {
                 $userId = $this->assignee === 'me' ? Auth::id() : (int) $this->assignee;
@@ -305,6 +314,25 @@ class Show extends Component
     }
 
     #[Computed]
+    public function activeSprint(): ?Sprint
+    {
+        return Sprint::active();
+    }
+
+    /**
+     * The sprint the "plan" button opens: the active one, or the next planned one.
+     */
+    #[Computed]
+    public function sprintToPlan(): ?Sprint
+    {
+        if (! Auth::user()->hasPermission(Module::Sprints, PermissionAction::Update)) {
+            return null;
+        }
+
+        return $this->activeSprint ?? Sprint::open()->orderBy('starts_on')->first();
+    }
+
+    #[Computed]
     public function canCreate(): bool
     {
         return Auth::user()->can('createTasks', $this->project);
@@ -349,7 +377,15 @@ class Show extends Component
         $status = $type === 'status' ? (TaskStatus::tryFrom($value) ?? TaskStatus::New) : TaskStatus::New;
         $assignees = $this->assignee === 'me' ? [Auth::id()] : [];
 
-        $this->workflow()->create($this->project, mb_substr($title, 0, 255), $section, $status, $assignees, $type === 'date' ? $value : null);
+        $task = $this->workflow()->create($this->project, mb_substr($title, 0, 255), $section, $status, $assignees, $type === 'date' ? $value : null);
+
+        if ($this->currentSprintOnly && $this->activeSprint) {
+            if (Auth::user()->hasPermission(Module::Sprints, PermissionAction::Update)) {
+                (new SprintPlanner(Auth::user()))->add($this->activeSprint, collect([$task->load('project')]));
+            } else {
+                $this->dispatch('toast', message: 'انضافت المهمة، بس ما تظهر هنا لأنها برا '.$this->activeSprint->name);
+            }
+        }
 
         $this->quickAdd[$key] = '';
         $this->refreshTasks();
@@ -567,12 +603,25 @@ class Show extends Component
     private function filteredCalendarQuery(): HasMany
     {
         return $this->project->tasks()
-            ->with(['assignees', 'section'])
+            ->with(['assignees', 'section', 'sprint'])
+            ->tap($this->applySprintFilter(...))
             ->when($this->assignee !== '', function (Builder $query): void {
                 $userId = $this->assignee === 'me' ? Auth::id() : (int) $this->assignee;
                 $query->whereHas('assignees', fn (Builder $assignees) => $assignees->whereKey($userId));
             })
             ->when($this->sectionFilter !== '', fn (Builder $query) => $query->where('section_id', (int) $this->sectionFilter));
+    }
+
+    /**
+     * Narrow a task query to the active sprint when that filter is on.
+     *
+     * @param  Builder<Task>|HasMany<Task, Project>  $query
+     */
+    private function applySprintFilter($query): void
+    {
+        if ($this->currentSprintOnly && $this->activeSprint) {
+            $query->where('sprint_id', $this->activeSprint->id);
+        }
     }
 
     private function forgetCalendar(): void

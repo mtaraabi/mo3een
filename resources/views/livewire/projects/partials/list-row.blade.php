@@ -19,6 +19,9 @@
             @class(['min-w-0 truncate text-start text-sm hover:text-slate-950', 'text-slate-400 line-through' => $task->isDone(), 'text-slate-800' => ! $task->isDone()])>
             {{ $task->title }}
         </button>
+        @if ($task->sprint?->isOpen())
+            <span class="shrink-0 rounded-full bg-sky-50 px-1.5 text-[10px] text-sky-700" title="{{ $task->sprint->rangeLabel() }}">{{ $task->sprint->name }}</span>
+        @endif
         @if ($task->due_date)
             <span @class(['shrink-0 text-[11px] md:hidden', 'text-rose-600' => $task->isOverdue(), 'text-slate-400' => ! $task->isOverdue()])>{{ $task->dueLabel() }}</span>
         @endif

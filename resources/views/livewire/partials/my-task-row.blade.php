@@ -11,6 +11,9 @@
     <button type="button" wire:click="$dispatch('open-task', { id: {{ $task->id }} })" class="min-w-0 flex-1 truncate text-start text-sm text-slate-800 hover:text-slate-950">
         {{ $task->title }}
     </button>
+    @if ($task->relationLoaded('sprint') && $task->sprint?->isOpen())
+        <span class="hidden shrink-0 rounded-full bg-sky-50 px-1.5 text-[10px] text-sky-700 sm:inline">{{ $task->sprint->name }}</span>
+    @endif
 
     <span class="hidden w-36 items-center gap-1.5 truncate text-xs text-slate-500 sm:flex">
         <span class="size-2 shrink-0 rounded-[3px] {{ $task->project->color->dotClasses() }}"></span>

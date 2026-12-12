@@ -24,8 +24,15 @@
                         <div wire:key="card-{{ $task->id }}" wire:sort:item="{{ $task->id }}"
                             wire:click="$dispatch('open-task', { id: {{ $task->id }} })"
                             @class(['cursor-pointer rounded-lg border bg-white p-2.5 text-sm transition hover:border-slate-300 hover:shadow-sm', 'border-rose-300' => $task->isOverdue(), 'border-slate-200' => ! $task->isOverdue()])>
-                            @if ($task->section)
-                                <span class="mb-1.5 inline-block rounded-full px-2 py-0.5 text-[11px] {{ $task->section->color->tagClasses() }}">{{ $task->section->name }}</span>
+                            @if ($task->section || $task->sprint?->isOpen())
+                                <div class="mb-1.5 flex flex-wrap gap-1">
+                                    @if ($task->section)
+                                        <span class="inline-block rounded-full px-2 py-0.5 text-[11px] {{ $task->section->color->tagClasses() }}">{{ $task->section->name }}</span>
+                                    @endif
+                                    @if ($task->sprint?->isOpen())
+                                        <span class="inline-block rounded-full bg-sky-50 px-2 py-0.5 text-[11px] text-sky-700">{{ $task->sprint->name }}</span>
+                                    @endif
+                                </div>
                             @endif
                             <div @class(['leading-6', 'text-slate-400 line-through' => $task->isDone(), 'text-slate-800' => ! $task->isDone()])>{{ $task->title }}</div>
                             <div class="mt-2 flex items-center gap-2.5 text-[11px] text-slate-400">

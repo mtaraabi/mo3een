@@ -4,7 +4,10 @@ namespace App\View\Components;
 
 use App\Enums\Module;
 use App\Enums\PermissionAction;
+use App\Enums\SprintStatus;
+use App\Enums\TaskStatus;
 use App\Models\Project;
+use App\Models\Sprint;
 use App\Models\Task;
 use App\Models\User;
 use Closure;
@@ -24,6 +27,8 @@ class Sidebar extends Component
 
     public int $unreadCount;
 
+    public ?Sprint $activeSprint = null;
+
     public function __construct()
     {
         $this->user = Auth::user();
@@ -42,6 +47,13 @@ class Sidebar extends Component
             ->count();
 
         $this->unreadCount = $this->user->unreadNotifications()->count();
+
+        if ($this->user->hasPermission(Module::Sprints, PermissionAction::View)) {
+            $this->activeSprint = Sprint::query()
+                ->where('status', SprintStatus::Active)
+                ->withCount(['tasks', 'tasks as done_tasks_count' => fn ($query) => $query->where('status', TaskStatus::Done)])
+                ->first();
+        }
     }
 
     public function can(Module $module, PermissionAction $action = PermissionAction::View): bool

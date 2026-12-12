@@ -23,6 +23,17 @@
         <a href="{{ route('projects.index') }}" wire:navigate class="{{ $link(request()->routeIs('projects.index')) }}">
             <x-icon name="folder" class="size-[18px]" /> المشاريع
         </a>
+        @if ($can(\App\Enums\Module::Sprints))
+            <a href="{{ $activeSprint ? route('sprints.show', $activeSprint) : route('sprints.index') }}" wire:navigate class="{{ $link(request()->routeIs('sprints.*')) }}">
+                <x-icon name="flag" class="size-[18px]" />
+                <span class="min-w-0 flex-1">
+                    <span class="block">الـ Sprints</span>
+                    @if ($activeSprint)
+                        <span class="block truncate text-[11px] font-normal text-sky-700">{{ $activeSprint->name }} · {{ $activeSprint->done_tasks_count }}/{{ $activeSprint->tasks_count }}</span>
+                    @endif
+                </span>
+            </a>
+        @endif
         @if ($can(\App\Enums\Module::Meetings))
             <a href="{{ route('meetings.index') }}" wire:navigate class="{{ $link(request()->routeIs('meetings.*')) }}">
                 <x-icon name="users" class="size-[18px]" /> الاجتماعات

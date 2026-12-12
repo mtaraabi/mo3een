@@ -1,9 +1,11 @@
 {{-- One task on the calendar. $compact: a single line for the month grid; otherwise a small card. --}}
 <div wire:key="calendar-task-{{ $task->id }}" wire:sort:item="{{ $task->id }}"
     wire:click="$dispatch('open-task', { id: {{ $task->id }} })"
+    wire:keydown.enter="$dispatch('open-task', { id: {{ $task->id }} })"
+    role="button" tabindex="0"
     title="{{ $task->title }} — {{ $task->status->label() }}"
     @class([
-        'cursor-pointer select-none rounded-md border transition hover:border-slate-300 hover:shadow-sm',
+        'cursor-pointer select-none rounded-md border transition hover:border-slate-300 hover:shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400',
         'flex items-center gap-1 px-1.5 py-0.5 text-[11px] leading-5' => $compact,
         'bg-white p-2 text-xs' => ! $compact,
         'border-rose-300 bg-rose-50/60' => $compact && $task->isOverdue(),
@@ -18,7 +20,7 @@
     @else
         <div class="flex items-start gap-1.5">
             <span class="mt-1.5 size-2 shrink-0 rounded-full {{ $task->status->dotClasses() }}" title="{{ $task->status->label() }}"></span>
-            <span @class(['flex-1 leading-5', 'line-through text-slate-500' => $task->isDone(), 'text-slate-800' => ! $task->isDone()])>{{ $task->title }}</span>
+            <span @class(['min-w-0 flex-1 leading-5 [overflow-wrap:anywhere]', 'line-through text-slate-500' => $task->isDone(), 'text-slate-800' => ! $task->isDone()])>{{ $task->title }}</span>
         </div>
         <div class="mt-1.5 flex items-center gap-1.5">
             @if ($task->section)

@@ -84,6 +84,18 @@ class Show extends Component
         if (! in_array($this->calendarMode, ['month', 'week'], true)) {
             $this->calendarMode = 'month';
         }
+
+        if (request()->query('mode') === null && in_array(session('calendar_mode'), ['month', 'week'], true)) {
+            $this->calendarMode = session('calendar_mode');
+        }
+    }
+
+    /**
+     * Keep the mode valid even when the browser sets it directly.
+     */
+    public function updatedCalendarMode(string $value): void
+    {
+        $this->setCalendarMode($value);
     }
 
     /**
@@ -174,21 +186,23 @@ class Show extends Component
     }
 
     /**
-     * Title above the calendar, like "ديسمبر 2026" or "6 – 12 ديسمبر 2026".
+     * Title above the calendar, like "ديسمبر 2026", "6 – 12 ديسمبر 2026" or "27 ديسمبر 2026 – 2 يناير 2027".
      */
     #[Computed]
     public function calendarTitle(): string
     {
-        if ($this->calendarMode === 'month') {
+        if ($this->calendarMode !== 'week') {
             return $this->anchorDate->translatedFormat('F Y');
         }
 
         $first = $this->calendarDays[0];
         $last = $this->calendarDays[6];
 
-        return $first->month === $last->month
-            ? $first->format('j').' – '.$last->translatedFormat('j F Y')
-            : $first->translatedFormat('j F').' – '.$last->translatedFormat('j F Y');
+        return match (true) {
+            $first->year !== $last->year => $first->translatedFormat('j F Y').' – '.$last->translatedFormat('j F Y'),
+            $first->month !== $last->month => $first->translatedFormat('j F').' – '.$last->translatedFormat('j F Y'),
+            default => $first->format('j').' – '.$last->translatedFormat('j F Y'),
+        };
     }
 
     /**
@@ -229,6 +243,7 @@ class Show extends Component
     public function setCalendarMode(string $mode): void
     {
         $this->calendarMode = in_array($mode, ['month', 'week'], true) ? $mode : 'month';
+        session(['calendar_mode' => $this->calendarMode]);
         unset($this->calendarDays, $this->calendarTitle, $this->calendarTasks);
     }
 

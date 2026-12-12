@@ -15,6 +15,12 @@
             <span class="text-sm text-slate-500">{{ $sprint->rangeLabel() }}</span>
             <span class="rounded-full px-2 py-0.5 text-xs {{ $sprint->status->badgeClasses() }}">{{ $sprint->status->label() }}</span>
         </div>
+        @if ($sprint->ends_on->isBefore(today()))
+            <div class="mt-2 flex items-center gap-2 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-800">
+                <x-icon name="alert" class="size-4" />
+                فترة هذا الـ Sprint انتهت {{ $sprint->ends_on->translatedFormat('j F') }}، فأي مهمة تنقل تاريخها بتصير متأخرة. الأفضل تنهيه وتخطط للي بعده، أو تعدّل تاريخ نهايته.
+            </div>
+        @endif
         <p class="mt-1 text-xs text-slate-500">
             المهام اللي تاريخها داخل الفترة تبقى زي ما هي. اللي بدون تاريخ، أو تاريخها قديم، أو بعد النهاية، يصير تاريخها {{ $sprint->ends_on->translatedFormat('j F') }}، وتشوف التغييرات قبل التطبيق.
         </p>

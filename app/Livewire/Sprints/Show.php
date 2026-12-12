@@ -218,11 +218,20 @@ class Show extends Component
         $this->ensureCanManage();
         abort_unless($this->sprint->isOpen(), 422);
 
-        $next = match ($this->closeTarget) {
-            'next' => Sprint::open()->whereKeyNot($this->sprint->id)->findOrFail((int) $this->nextSprintId),
-            'new' => $this->createFollowingSprint(),
-            default => null,
-        };
+        $hasUnfinished = $this->sprint->tasks()->where('status', '!=', TaskStatus::Done)->exists();
+        $target = $hasUnfinished ? $this->closeTarget : 'none';
+
+        if ($target === 'next') {
+            $next = Sprint::open()->whereKeyNot($this->sprint->id)->find((int) $this->nextSprintId);
+
+            if ($next === null) {
+                $this->addError('nextSprintId', 'اختر Sprint من القائمة.');
+
+                return;
+            }
+        } else {
+            $next = $target === 'new' ? $this->createFollowingSprint() : null;
+        }
 
         $summary = $this->planner()->close($this->sprint, $next);
 
@@ -273,7 +282,7 @@ class Show extends Component
     }
 
     /**
-     * A new sprint right after this one, with the same length.
+     * A new sprint right after this one (or from today, if this one ended a while ago), with the same length.
      */
     private function createFollowingSprint(): Sprint
     {
@@ -281,7 +290,7 @@ class Show extends Component
         validator(['newSprintName' => $name], ['newSprintName' => ['required', 'string', 'max:80']], [], ['newSprintName' => 'اسم الـ Sprint الجديد'])->validate();
 
         $length = (int) $this->sprint->starts_on->diffInDays($this->sprint->ends_on);
-        $start = $this->sprint->ends_on->toImmutable()->addDay();
+        $start = $this->sprint->ends_on->toImmutable()->addDay()->max(today()->toImmutable());
 
         return Sprint::create([
             'name' => $name,

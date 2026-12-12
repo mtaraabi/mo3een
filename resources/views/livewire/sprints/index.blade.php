@@ -22,7 +22,7 @@
                     <span class="rounded-full px-2 py-0.5 text-xs {{ $sprint->status->badgeClasses() }}">{{ $sprint->status->label() }}</span>
                     <span class="text-xs text-slate-500">{{ $sprint->rangeLabel() }}</span>
                     @if ($sprint->isActive())
-                        <span class="ms-auto text-xs text-sky-700">باقي {{ $sprint->daysLeft() }} يوم</span>
+                        <span @class(['ms-auto text-xs', 'text-rose-600' => $sprint->ends_on->isBefore(today()), 'text-sky-700' => ! $sprint->ends_on->isBefore(today())])>{{ $sprint->timeLeftLabel() }}</span>
                     @endif
                 </div>
 

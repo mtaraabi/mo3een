@@ -13,6 +13,7 @@ use App\Models\Sprint;
 use App\Models\Task;
 use App\Models\User;
 use App\Support\Positions;
+use App\Support\SprintPlanner;
 use App\Support\TaskWorkflow;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -376,7 +377,15 @@ class Show extends Component
         $status = $type === 'status' ? (TaskStatus::tryFrom($value) ?? TaskStatus::New) : TaskStatus::New;
         $assignees = $this->assignee === 'me' ? [Auth::id()] : [];
 
-        $this->workflow()->create($this->project, mb_substr($title, 0, 255), $section, $status, $assignees, $type === 'date' ? $value : null);
+        $task = $this->workflow()->create($this->project, mb_substr($title, 0, 255), $section, $status, $assignees, $type === 'date' ? $value : null);
+
+        if ($this->currentSprintOnly && $this->activeSprint) {
+            if (Auth::user()->hasPermission(Module::Sprints, PermissionAction::Update)) {
+                (new SprintPlanner(Auth::user()))->add($this->activeSprint, collect([$task->load('project')]));
+            } else {
+                $this->dispatch('toast', message: 'انضافت المهمة، بس ما تظهر هنا لأنها برا '.$this->activeSprint->name);
+            }
+        }
 
         $this->quickAdd[$key] = '';
         $this->refreshTasks();
@@ -610,8 +619,8 @@ class Show extends Component
      */
     private function applySprintFilter($query): void
     {
-        if ($this->currentSprintOnly) {
-            $query->where('sprint_id', $this->activeSprint?->id ?? 0);
+        if ($this->currentSprintOnly && $this->activeSprint) {
+            $query->where('sprint_id', $this->activeSprint->id);
         }
     }
 

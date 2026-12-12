@@ -59,10 +59,12 @@ class Plan extends Component
         $this->projectIds = $this->cleanIds($this->projectIds);
     }
 
+    /**
+     * Picks are kept when the filter changes, so tasks can be chosen from several projects in turn.
+     */
     public function updatedProjectIds(): void
     {
         $this->projectIds = $this->cleanIds($this->projectIds);
-        $this->selected = [];
     }
 
     /**
@@ -159,6 +161,7 @@ class Plan extends Component
      */
     public function addOne(int $taskId): void
     {
+        $this->ensureCanPlan();
         $this->selected = [$taskId];
 
         if ($this->preview->isEmpty()) {
@@ -188,6 +191,7 @@ class Plan extends Component
 
     public function confirmAdd(): void
     {
+        $this->ensureCanPlan();
         $tasks = $this->preview->pluck('task');
 
         if ($tasks->isEmpty()) {
@@ -206,6 +210,7 @@ class Plan extends Component
 
     public function removeFromSprint(int $taskId): void
     {
+        $this->ensureCanPlan();
         $task = $this->sprint->tasks()->with(['project', 'sprint'])->findOrFail($taskId);
 
         $this->planner()->remove($task);
@@ -234,6 +239,17 @@ class Plan extends Component
                 ->orWhereDate('due_date', '<', $sprint->starts_on)
                 ->orWhereDate('due_date', '>', $sprint->ends_on)))
             ->when(trim($this->search) !== '', fn (Builder $query) => $query->where('title', 'like', '%'.trim($this->search).'%'));
+    }
+
+    /**
+     * The page may stay open for a while: check the permission and that the sprint is still open.
+     */
+    private function ensureCanPlan(): void
+    {
+        abort_unless(Auth::user()->hasPermission(Module::Sprints, PermissionAction::Update), 403);
+
+        $this->sprint->refresh();
+        abort_unless($this->sprint->isOpen(), 422);
     }
 
     private function forgetLists(): void

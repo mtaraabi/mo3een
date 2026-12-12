@@ -82,6 +82,22 @@ class Sprint extends Model
     }
 
     /**
+     * "باقي 5 يوم", "آخر يوم" or "انتهت الفترة" for the header of an active sprint.
+     */
+    public function timeLeftLabel(): string
+    {
+        if ($this->ends_on->isBefore(today())) {
+            return 'انتهت الفترة من '.(int) $this->ends_on->diffInDays(today()).' يوم';
+        }
+
+        if ($this->starts_on->isAfter(today())) {
+            return 'يبدأ بعد '.(int) today()->diffInDays($this->starts_on).' يوم';
+        }
+
+        return $this->daysLeft() === 1 ? 'آخر يوم' : 'باقي '.$this->daysLeft().' يوم';
+    }
+
+    /**
      * "1 – 31 يناير 2027" style range.
      */
     public function rangeLabel(): string

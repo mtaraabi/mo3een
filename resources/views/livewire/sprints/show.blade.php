@@ -17,7 +17,7 @@
             <span class="rounded-full px-2 py-0.5 text-xs {{ $sprint->status->badgeClasses() }}">{{ $sprint->status->label() }}</span>
             <span class="text-sm text-slate-500">{{ $sprint->rangeLabel() }}</span>
             @if ($sprint->isActive())
-                <span class="text-sm text-sky-700">· باقي {{ $sprint->daysLeft() }} يوم</span>
+                <span @class(['text-sm', 'text-rose-600' => $sprint->ends_on->isBefore(today()), 'text-sky-700' => ! $sprint->ends_on->isBefore(today())])>· {{ $sprint->timeLeftLabel() }}</span>
             @endif
 
             <div class="ms-auto flex flex-wrap items-center gap-2">
@@ -37,6 +37,13 @@
 
         @if ($sprint->goal)
             <p class="mt-2 text-sm text-slate-600"><span class="text-slate-400">الهدف:</span> {{ $sprint->goal }}</p>
+        @endif
+
+        @if ($sprint->isActive() && $sprint->ends_on->isBefore(today()) && $this->canManage)
+            <div class="mt-3 flex items-center gap-2 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-800">
+                <x-icon name="alert" class="size-4" />
+                فترة الـ Sprint خلصت. أنهِه عشان تنتقل المهام اللي ما خلصت للي بعده.
+            </div>
         @endif
 
         <div class="mt-4 flex items-center gap-3">

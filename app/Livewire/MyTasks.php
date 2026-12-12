@@ -51,7 +51,7 @@ class MyTasks extends Component
             ->open()
             ->assignedTo($user)
             ->inActiveProjectsVisibleTo($user)
-            ->when($this->currentSprintOnly, fn (Builder $query) => $query->where('sprint_id', $this->activeSprint?->id ?? 0))
+            ->when($this->currentSprintOnly && $this->activeSprint, fn (Builder $query) => $query->where('sprint_id', $this->activeSprint->id))
             ->with(['project', 'assignees', 'sprint'])
             ->orderByRaw('due_date is null')
             ->orderBy('due_date')

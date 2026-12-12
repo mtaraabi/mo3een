@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\Module;
 use App\Enums\PermissionAction;
+use App\Enums\Theme;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -15,7 +16,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
 
-#[Fillable(['name', 'username', 'email', 'password', 'role_id', 'is_active'])]
+#[Fillable(['name', 'username', 'email', 'password', 'role_id', 'is_active', 'theme'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -40,6 +41,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'theme' => Theme::class,
         ];
     }
 
@@ -107,13 +109,13 @@ class User extends Authenticatable
     public function avatarClasses(): string
     {
         $palette = [
-            'bg-violet-100 text-violet-800',
-            'bg-teal-100 text-teal-800',
-            'bg-orange-100 text-orange-800',
-            'bg-pink-100 text-pink-800',
-            'bg-sky-100 text-sky-800',
-            'bg-emerald-100 text-emerald-800',
-            'bg-amber-100 text-amber-800',
+            'bg-violet-100 dark:bg-violet-500/15 text-violet-800 dark:text-violet-300',
+            'bg-teal-100 dark:bg-teal-500/15 text-teal-800 dark:text-teal-300',
+            'bg-orange-100 dark:bg-orange-500/15 text-orange-800 dark:text-orange-300',
+            'bg-pink-100 dark:bg-pink-500/15 text-pink-800 dark:text-pink-300',
+            'bg-sky-100 dark:bg-sky-500/15 text-sky-800 dark:text-sky-300',
+            'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300',
+            'bg-amber-100 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300',
         ];
 
         return $palette[$this->id % count($palette)];

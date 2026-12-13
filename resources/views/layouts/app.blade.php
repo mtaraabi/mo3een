@@ -34,7 +34,7 @@
 
         <div x-data="{ toasts: @js(session('toast') ? [['id' => 1, 'message' => session('toast')]] : []) }"
             x-init="if (toasts.length) setTimeout(() => toasts.shift(), 3500)"
-            @toast.window="toasts.push({ id: Date.now(), message: $event.detail.message }); setTimeout(() => toasts.shift(), 3500)"
+            @toast.window="toasts.push({ id: Date.now() + Math.random(), message: $event.detail.message }); setTimeout(() => toasts.shift(), 3500)"
             class="pointer-events-none fixed bottom-4 start-1/2 z-[60] flex -translate-x-1/2 flex-col items-center gap-2 rtl:translate-x-1/2">
             <template x-for="toast in toasts" :key="toast.id">
                 <div x-text="toast.message" class="rounded-lg bg-slate-900 px-4 py-2 text-sm text-white shadow-lg dark:bg-slate-100 dark:text-slate-900"></div>

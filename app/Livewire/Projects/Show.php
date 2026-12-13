@@ -148,7 +148,7 @@ class Show extends Component
         return $this->project->tasks()
             ->with(['assignees', 'section', 'sprint'])
             ->tap($this->applySprintFilter(...))
-            ->withCount(['subtasks', 'comments', 'subtasks as done_subtasks_count' => fn (Builder $query) => $query->where('is_done', true)])
+            ->withCount(['subtasks', 'comments', 'attachments', 'subtasks as done_subtasks_count' => fn (Builder $query) => $query->where('is_done', true)])
             ->when($this->assignee !== '', function (Builder $query): void {
                 $userId = $this->assignee === 'me' ? Auth::id() : (int) $this->assignee;
                 $query->whereHas('assignees', fn (Builder $assignees) => $assignees->whereKey($userId));

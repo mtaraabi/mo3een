@@ -45,6 +45,9 @@
                                 @if ($task->subtasks_count > 0)
                                     <span class="flex items-center gap-0.5"><x-icon name="subtasks" class="size-3.5" />{{ $task->done_subtasks_count }}/{{ $task->subtasks_count }}</span>
                                 @endif
+                                @if ($task->attachments_count > 0)
+                                    <span class="flex items-center gap-0.5"><x-icon name="paperclip" class="size-3.5" />{{ $task->attachments_count }}</span>
+                                @endif
                                 @if ($task->comments_count > 0)
                                     <span class="flex items-center gap-0.5"><x-icon name="chat" class="size-3.5" />{{ $task->comments_count }}</span>
                                 @endif

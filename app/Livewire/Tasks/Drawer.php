@@ -7,20 +7,25 @@ use App\Enums\PermissionAction;
 use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
 use App\Models\Activity;
+use App\Models\Attachment;
 use App\Models\Comment;
 use App\Models\Sprint;
 use App\Models\Task;
 use App\Models\User;
+use App\Support\AttachmentUploader;
 use App\Support\SprintPlanner;
 use App\Support\TaskWorkflow;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
+use InvalidArgumentException;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
 use Livewire\Component;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
+use Livewire\WithFileUploads;
 
 /**
  * Side panel with everything about one task. Opened from any page with:
@@ -28,6 +33,8 @@ use Livewire\Component;
  */
 class Drawer extends Component
 {
+    use WithFileUploads;
+
     /**
      * Locked: the browser may only change it through open(), which checks access.
      */
@@ -42,6 +49,11 @@ class Drawer extends Component
     public string $newSubtask = '';
 
     public string $newComment = '';
+
+    /**
+     * One file at a time: the browser sends several files one after the other.
+     */
+    public ?TemporaryUploadedFile $upload = null;
 
     public function mount(): void
     {
@@ -71,7 +83,7 @@ class Drawer extends Component
             return null;
         }
 
-        $task = Task::with(['project.members', 'project.sections', 'section', 'assignees', 'subtasks', 'creator', 'meeting', 'sprint'])
+        $task = Task::with(['project.members', 'project.sections', 'section', 'assignees', 'subtasks', 'attachments.user', 'creator', 'meeting', 'sprint'])
             ->find($this->taskId);
 
         return $task !== null && Auth::user()->can('view', $task->project) ? $task : null;
@@ -291,6 +303,71 @@ class Drawer extends Component
     {
         $this->editableTask()->subtasks()->whereKey($subtaskId)->delete();
         $this->changed();
+    }
+
+    /**
+     * Runs after the browser finished sending a file.
+     */
+    public function updatedUpload(): void
+    {
+        $task = $this->editableTask();
+        $file = $this->upload;
+        $this->reset('upload');
+
+        try {
+            $validator = validator(['file' => $file], ['file' => AttachmentUploader::rules()], [
+                'file.max' => 'حجم الملف أكبر من '.Attachment::formatSize(config('attachments.max_kb') * 1024).'، ما ينرفع.',
+                'file.mimes' => 'نوع الملف غير مسموح.',
+                'file.extensions' => 'نوع الملف غير مسموح.',
+                'file.uploaded' => 'ما قدرنا نرفع الملف، حاول مرة ثانية.',
+            ], ['file' => 'الملف']);
+
+            if ($validator->fails()) {
+                $this->dispatch('toast', message: $validator->errors()->first());
+
+                return;
+            }
+
+            if ($task->attachments()->count() >= config('attachments.max_per_task')) {
+                $this->dispatch('toast', message: 'وصلت المهمة للحد الأقصى ('.config('attachments.max_per_task').' مرفق). احذف مرفق قديم أول.');
+
+                return;
+            }
+
+            (new AttachmentUploader(Auth::user()))->store($task, $file);
+        } catch (InvalidArgumentException) {
+            $this->dispatch('toast', message: 'ما قدرنا نقرأ الصورة، أو أبعادها كبيرة مرة.');
+
+            return;
+        } finally {
+            $file?->delete();
+        }
+
+        $this->changed();
+    }
+
+    /**
+     * The uploader can remove their own file; project managers can remove any.
+     */
+    public function deleteAttachment(int $attachmentId): void
+    {
+        $task = $this->task;
+
+        abort_if($task === null, 404);
+
+        $attachment = $task->attachments()->findOrFail($attachmentId);
+
+        abort_unless($this->canDeleteAttachment($attachment), 403);
+
+        $attachment->delete();
+        $task->logActivity(Auth::user(), 'حذف المرفق '.$attachment->name);
+        $this->changed();
+    }
+
+    public function canDeleteAttachment(Attachment $attachment): bool
+    {
+        return Auth::user()->can('update', $this->task->project)
+            || ($this->canUpdate && $attachment->user_id === Auth::id());
     }
 
     public function addComment(): void

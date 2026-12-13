@@ -5,8 +5,23 @@
         @endphp
         <div class="fixed inset-0 z-40 bg-slate-900/10 dark:bg-black/40" wire:click="close"></div>
 
-        <aside x-data @keydown.escape.window="$wire.close()"
+        <aside x-data="attachmentUploader(@js([
+                'maxBytes' => config('attachments.max_kb') * 1024,
+                'maxLabel' => \App\Models\Attachment::formatSize(config('attachments.max_kb') * 1024),
+                'extensions' => config('attachments.extensions'),
+                'canUpload' => $this->canUpdate,
+            ]))"
+            @keydown.escape.window="preview ? preview = null : $wire.close()"
+            @paste="paste($event)"
+            @dragenter.prevent="if (canUpload && $event.dataTransfer?.types.includes('Files')) dragging = true"
             class="fixed inset-y-0 end-0 z-50 flex w-full max-w-lg flex-col border-s border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl">
+            {{-- Drop files anywhere on the panel --}}
+            <div x-cloak x-show="dragging" @dragover.prevent @dragleave.prevent="dragging = false" @drop.prevent="drop($event)"
+                class="absolute inset-0 z-20 m-2 flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-primary-400 bg-primary-50/95 text-primary-700 dark:border-primary-500/60 dark:bg-slate-900/95 dark:text-primary-300">
+                <x-icon name="paperclip" class="pointer-events-none size-8" />
+                <span class="pointer-events-none text-sm font-medium">أفلت الملفات هنا لإرفاقها</span>
+            </div>
+
             {{-- Top bar --}}
             <div class="flex items-center gap-2 border-b border-slate-100 dark:border-slate-800/70 px-5 py-3">
                 @if ($this->canUpdate)
@@ -199,6 +214,88 @@
                     @endif
                 </div>
 
+                {{-- Attachments --}}
+                @php
+                    $attachments = $task->attachments;
+                @endphp
+                <div class="mt-5">
+                    <div class="mb-1.5 flex items-center justify-between">
+                        <div class="text-xs font-medium text-slate-500 dark:text-slate-400">
+                            المرفقات
+                            @if ($attachments->isNotEmpty())
+                                {{ $attachments->count() }}
+                            @endif
+                        </div>
+                        @if ($this->canUpdate && $attachments->isNotEmpty())
+                            <button type="button" @click="pick()" class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-primary-700 dark:hover:text-primary-300">
+                                <x-icon name="paperclip" class="size-3.5" /> إرفاق ملف
+                            </button>
+                        @endif
+                    </div>
+
+                    @if ($this->canUpdate)
+                        <input type="file" x-ref="attachmentInput" multiple class="hidden" @change="add($event.target.files)"
+                            accept="{{ collect(config('attachments.extensions'))->map(fn ($extension) => '.'.$extension)->implode(',') }}">
+                    @endif
+
+                    @if ($attachments->isNotEmpty())
+                        <div class="grid grid-cols-3 gap-2">
+                            @foreach ($attachments as $attachment)
+                                <div wire:key="attachment-{{ $attachment->id }}" class="group/att relative overflow-hidden rounded-lg border border-slate-200 dark:border-slate-800">
+                                    @if ($attachment->isImage())
+                                        <button type="button" class="block aspect-[4/3] w-full bg-slate-100 dark:bg-slate-800"
+                                            @click="preview = @js(['url' => $attachment->url(), 'download' => $attachment->url(download: true), 'name' => $attachment->name])">
+                                            <img src="{{ $attachment->url() }}" alt="{{ $attachment->name }}" loading="lazy" class="size-full object-cover">
+                                        </button>
+                                    @else
+                                        <a href="{{ $attachment->url() }}" target="_blank" rel="noopener" class="flex aspect-[4/3] flex-col items-center justify-center gap-1 bg-slate-50 dark:bg-slate-800/60 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300">
+                                            <x-icon name="document" class="size-7" />
+                                            <span class="rounded bg-slate-200/70 px-1.5 text-[10px] font-semibold text-slate-600 dark:bg-slate-700 dark:text-slate-300">{{ $attachment->extension() }}</span>
+                                        </a>
+                                    @endif
+                                    <div class="px-2 py-1.5">
+                                        <div class="truncate text-xs text-slate-700 dark:text-slate-300" title="{{ $attachment->name }}">{{ $attachment->name }}</div>
+                                        <div class="truncate text-[11px] text-slate-400 dark:text-slate-500">{{ $attachment->sizeLabel() }} · {{ $attachment->user?->name ?? 'مستخدم محذوف' }}</div>
+                                    </div>
+                                    <div class="absolute top-1 end-1 flex gap-1 opacity-100 sm:opacity-0 sm:group-hover/att:opacity-100 sm:focus-within:opacity-100">
+                                        <a href="{{ $attachment->url(download: true) }}" class="rounded bg-white/90 p-1 text-slate-600 shadow-sm hover:text-slate-900 dark:bg-slate-900/90 dark:text-slate-300 dark:hover:text-white" title="تنزيل">
+                                            <x-icon name="download" class="size-3.5" />
+                                        </a>
+                                        @if ($this->canDeleteAttachment($attachment))
+                                            <button type="button" wire:click="deleteAttachment({{ $attachment->id }})" wire:confirm="تحذف المرفق؟"
+                                                class="rounded bg-white/90 p-1 text-slate-600 shadow-sm hover:text-rose-600 dark:bg-slate-900/90 dark:text-slate-300 dark:hover:text-rose-400" title="حذف المرفق">
+                                                <x-icon name="trash" class="size-3.5" />
+                                            </button>
+                                        @endif
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    @elseif (! $this->canUpdate)
+                        <p class="text-sm text-slate-400 dark:text-slate-500">ما فيه مرفقات</p>
+                    @endif
+
+                    {{-- Upload in progress --}}
+                    <div x-cloak x-show="uploading" class="mt-2 rounded-lg border border-slate-200 dark:border-slate-800 px-3 py-2">
+                        <div class="flex items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-300">
+                            <span class="truncate" x-text="uploading?.name"></span>
+                            <span class="shrink-0 text-slate-400 dark:text-slate-500" x-text="queue.length ? `باقي ${queue.length}` : (progress < 100 ? `${progress}%` : 'يضغط…')"></span>
+                        </div>
+                        <div class="mt-1.5 h-1 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                            <div class="h-full rounded-full bg-primary-500 transition-[width]" :style="`width: ${progress}%`"></div>
+                        </div>
+                    </div>
+
+                    @if ($this->canUpdate && $attachments->isEmpty())
+                        <button type="button" @click="pick()" x-show="! uploading"
+                            class="flex w-full flex-col items-center gap-1 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 px-3 py-4 text-center text-slate-500 dark:text-slate-400 hover:border-primary-400 hover:bg-primary-50/50 hover:text-primary-700 dark:hover:border-primary-500/60 dark:hover:bg-primary-500/10 dark:hover:text-primary-300">
+                            <x-icon name="paperclip" class="size-5" />
+                            <span class="text-sm">اسحب ملف هنا، أو الصق صورة، أو اضغط للاختيار</span>
+                            <span class="text-[11px] text-slate-400 dark:text-slate-500">صور، PDF، Word، Excel… حتى {{ \App\Models\Attachment::formatSize(config('attachments.max_kb') * 1024) }}. الصور تنضغط تلقائياً.</span>
+                        </button>
+                    @endif
+                </div>
+
                 {{-- Subtasks --}}
                 <div class="mt-5">
                     <div class="mb-1 text-xs font-medium text-slate-500 dark:text-slate-400">
@@ -265,6 +362,22 @@
                     <div class="mt-1.5 text-[11px] text-slate-400 dark:text-slate-500">للإشارة: {{ $this->members->map(fn ($member) => '@'.$member->mentionHandle())->implode('  ') }}</div>
                 @endif
             </form>
+
+            {{-- Image preview --}}
+            <template x-if="preview">
+                <div class="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-3 bg-black/85 p-6" @click.self="preview = null">
+                    <img :src="preview.url" :alt="preview.name" class="max-h-[80vh] max-w-full rounded-lg object-contain shadow-2xl">
+                    <div class="flex items-center gap-3 text-sm text-white/90">
+                        <span class="max-w-[60vw] truncate" x-text="preview.name"></span>
+                        <a :href="preview.download" class="inline-flex items-center gap-1 rounded-md bg-white/10 px-2.5 py-1 hover:bg-white/20">
+                            <x-icon name="download" class="size-4" /> تنزيل
+                        </a>
+                        <button type="button" @click="preview = null" class="inline-flex items-center gap-1 rounded-md bg-white/10 px-2.5 py-1 hover:bg-white/20">
+                            <x-icon name="x" class="size-4" /> إغلاق
+                        </button>
+                    </div>
+                </div>
+            </template>
         </aside>
     @endif
 </div>

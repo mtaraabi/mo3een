@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AttachmentController;
 use App\Livewire\Admin\Roles;
 use App\Livewire\Admin\Users;
 use App\Livewire\Auth\Login;
@@ -39,6 +40,8 @@ Route::middleware(['auth', 'active'])->group(function (): void {
 
     Route::livewire('/meetings', MeetingsIndex::class)->name('meetings.index');
     Route::livewire('/meetings/{meeting}', MeetingEditor::class)->name('meetings.show');
+
+    Route::get('/attachments/{attachment}', AttachmentController::class)->name('attachments.show');
 
     Route::livewire('/admin/users', Users::class)->name('admin.users');
     Route::livewire('/admin/roles', Roles::class)->name('admin.roles');

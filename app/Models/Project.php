@@ -15,6 +15,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Support\Facades\Storage;
 
 #[Fillable(['name', 'description', 'color', 'visibility', 'default_view', 'review_required', 'owner_id', 'archived_at'])]
 class Project extends Model
@@ -32,6 +34,15 @@ class Project extends Model
         'operations' => ['label' => 'تشغيل وتحسين', 'sections' => ['لوحة الإدارة', 'واجهة المستخدم']],
         'empty' => ['label' => 'فاضي', 'sections' => ['عام']],
     ];
+
+    protected static function booted(): void
+    {
+        // Tasks and their attachment rows go through the database cascade; remove the files too.
+        static::deleting(function (Project $project): void {
+            $project->attachments()->pluck('disk')->push(config('attachments.disk'))->unique()
+                ->each(fn (string $disk) => Storage::disk($disk)->deleteDirectory('attachments/'.$project->id));
+        });
+    }
 
     protected function casts(): array
     {
@@ -61,6 +72,11 @@ class Project extends Model
     public function tasks(): HasMany
     {
         return $this->hasMany(Task::class);
+    }
+
+    public function attachments(): HasManyThrough
+    {
+        return $this->hasManyThrough(Attachment::class, Task::class);
     }
 
     public function meetings(): HasMany

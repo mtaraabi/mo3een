@@ -73,7 +73,7 @@
                             <option value="{{ $role->value }}" @selected($member->pivot->role === $role->value)>{{ $role->label() }}</option>
                         @endforeach
                     </select>
-                    <button type="button" wire:click="removeMember({{ $member->id }})" wire:confirm="تشيل {{ $member->name }} من المشروع؟" class="rounded p-1.5 text-slate-400 dark:text-slate-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-400" aria-label="إزالة">
+                    <button type="button" wire:click="removeMember({{ $member->id }})" wire:confirm="تشيل {{ $member->name }} من المشروع؟" data-confirm-button="شيله من المشروع" class="rounded p-1.5 text-slate-400 dark:text-slate-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-400" aria-label="إزالة">
                         <x-icon name="x" class="size-4" />
                     </button>
                 </div>
@@ -109,7 +109,7 @@
         </div>
         <x-button wire:click="archive">{{ $project->archived_at ? 'إرجاع من الأرشيف' : 'أرشفة' }}</x-button>
         @can('delete', $project)
-            <x-button variant="danger" wire:click="delete" wire:confirm="تحذف المشروع وكل مهامه نهائياً؟">حذف المشروع</x-button>
+            <x-button variant="danger" wire:click="delete" wire:confirm="تحذف المشروع نهائياً؟" data-confirm-text="بتنحذف كل مهامه ومرفقاته، وما تقدر ترجعها." data-confirm-button="حذف المشروع">حذف المشروع</x-button>
         @endcan
     </div>
 </div>

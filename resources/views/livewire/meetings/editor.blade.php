@@ -22,8 +22,8 @@
             </div>
         </div>
         @if ($this->canEdit)
-            <x-button variant="ghost" size="sm" wire:click="deleteDraft" wire:confirm="تحذف مسودة الاجتماع؟">حذف المسودة</x-button>
-            <x-button variant="primary" wire:click="finish" wire:confirm="تنهي الاجتماع وتنشئ المهام؟">
+            <x-button variant="ghost" size="sm" wire:click="deleteDraft" wire:confirm="تحذف مسودة الاجتماع؟" data-confirm-button="حذف المسودة">حذف المسودة</x-button>
+            <x-button variant="primary" wire:click="finish" wire:confirm="تنهي الاجتماع وتنشئ المهام؟" data-confirm-text="البنود بتتحول لمهام في المشروع." data-confirm-button="إنهاء وإنشاء المهام">
                 <x-icon name="check" class="size-4" /> إنهاء وإنشاء المهام
             </x-button>
         @elseif ($meeting->isFinished())

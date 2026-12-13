@@ -1,3 +1,5 @@
+import './confirm'
+
 /**
  * Task attachments: pick, drop or paste files, check them in the browser,
  * then send them to the drawer one by one (so each request stays small).

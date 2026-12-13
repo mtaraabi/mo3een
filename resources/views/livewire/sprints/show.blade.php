@@ -204,7 +204,7 @@
             </div>
             <div class="flex items-center gap-2">
                 @if ($this->canDelete)
-                    <x-button variant="ghost" size="sm" class="text-rose-600 dark:text-rose-400" wire:click="delete" wire:confirm="تحذف الـ Sprint؟ المهام تبقى في مشاريعها بتواريخها.">
+                    <x-button variant="ghost" size="sm" class="text-rose-600 dark:text-rose-400" wire:click="delete" wire:confirm="تحذف الـ Sprint؟" data-confirm-text="المهام تبقى في مشاريعها بتواريخها." data-confirm-button="حذف الـ Sprint">
                         <x-icon name="trash" class="size-4" /> حذف
                     </x-button>
                 @endif

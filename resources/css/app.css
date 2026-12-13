@@ -5,6 +5,9 @@
 @import '@fontsource/ibm-plex-sans-arabic/latin-500.css';
 @import 'tailwindcss';
 
+/* SweetAlert's own styles sit in a lower layer, so the Tailwind classes in resources/js/confirm.js win. */
+@import 'sweetalert2/dist/sweetalert2.css' layer(components);
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source '../../app/**/*.php';

@@ -92,7 +92,7 @@
 
                 <div class="mt-5 flex items-center gap-2">
                     @if (! $isNew && $this->can(\App\Enums\PermissionAction::Delete))
-                        <x-button variant="ghost" size="sm" class="text-rose-600 dark:text-rose-400" wire:click="delete" wire:confirm="تحذف الدور؟">
+                        <x-button variant="ghost" size="sm" class="text-rose-600 dark:text-rose-400" wire:click="delete" wire:confirm="تحذف الدور؟" data-confirm-button="حذف الدور">
                             <x-icon name="trash" class="size-4" /> حذف الدور
                         </x-button>
                     @endif

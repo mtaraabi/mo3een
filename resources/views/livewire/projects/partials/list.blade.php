@@ -62,7 +62,7 @@
                             @endforeach
                         </div>
                         <div class="my-1 border-t border-slate-100 dark:border-slate-800/70"></div>
-                        <x-dropdown-item wire:click="deleteSection({{ $section->id }})" wire:confirm="تحذف القسم؟ المهام اللي فيه تنتقل لأول قسم." class="!text-rose-600">
+                        <x-dropdown-item wire:click="deleteSection({{ $section->id }})" wire:confirm="تحذف القسم؟" data-confirm-text="المهام اللي فيه تنتقل لأول قسم." data-confirm-button="حذف القسم" class="!text-rose-600">
                             <x-icon name="trash" class="size-4" /> حذف القسم
                         </x-dropdown-item>
                     </x-dropdown>

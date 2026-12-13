@@ -450,6 +450,7 @@ ATTACHMENTS_IMAGE_QUALITY=75
 | تغيير الحالة والمراجعة والإشعارات | `app/Support/TaskWorkflow.php` |
 | قواعد الـ Sprints (التواريخ، البدء، الإنهاء) | `app/Support/SprintPlanner.php` |
 | حد حجم المرفقات وضغط الصور | `config/attachments.php` و `app/Support/ImageCompressor.php` |
+| نوافذ التأكيد (SweetAlert): شكلها وألوانها | `resources/js/confirm.js` |
 | قراءة سطور الاجتماع (@، التواريخ، #) | `app/Support/MeetingParser.php` |
 | الشاشات | `resources/views/livewire/` |
 | منطق الشاشات | `app/Livewire/` |
@@ -457,5 +458,7 @@ ATTACHMENTS_IMAGE_QUALITY=75
 | الخط واللون الأساسي (`primary`) وإعدادات Tailwind | `resources/css/app.css` |
 | رسائل التحقق بالعربي | `lang/ar/validation.php` |
 | موعد الإيميل اليومي | `routes/console.php` |
+
+**نوافذ التأكيد:** أي زر فيه `wire:confirm="سؤال؟"` يطلع له SweetAlert بألوان البرنامج (فاتح أو داكن). تقدر تضيف للزر `data-confirm-text="سطر توضيحي"` و `data-confirm-button="نص زر التأكيد"`. أزرار الحذف تطلع حمراء تلقائياً، والباقي بلون `primary`، وتقدر تحدد بـ `data-confirm-variant="danger"` أو `"primary"`.
 
 التصميم كله بكلاسات **Tailwind** مباشرة داخل ملفات Blade. بعد أي تعديل على الواجهة، شغّل `npm run dev` في التطوير، أو `npm run build` قبل النشر.

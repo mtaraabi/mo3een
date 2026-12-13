@@ -40,7 +40,7 @@
                         <x-icon name="check" class="size-[18px] text-emerald-600 dark:text-emerald-400" x-cloak x-show="copied" />
                     </button>
                     @can('deleteTasks', $task->project)
-                        <button type="button" wire:click="deleteTask" wire:confirm="تحذف المهمة نهائياً؟" class="rounded p-1.5 hover:bg-rose-50 dark:hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-400" title="حذف المهمة">
+                        <button type="button" wire:click="deleteTask" wire:confirm="تحذف المهمة نهائياً؟" data-confirm-text="بتنحذف معها المهام الفرعية والتعليقات والمرفقات." data-confirm-button="حذف المهمة" class="rounded p-1.5 hover:bg-rose-50 dark:hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-400" title="حذف المهمة">
                             <x-icon name="trash" class="size-[18px]" />
                         </button>
                     @endcan
@@ -262,7 +262,7 @@
                                             <x-icon name="download" class="size-3.5" />
                                         </a>
                                         @if ($this->canDeleteAttachment($attachment))
-                                            <button type="button" wire:click="deleteAttachment({{ $attachment->id }})" wire:confirm="تحذف المرفق؟"
+                                            <button type="button" wire:click="deleteAttachment({{ $attachment->id }})" wire:confirm="تحذف المرفق؟" data-confirm-text="{{ $attachment->name }}" data-confirm-button="حذف المرفق"
                                                 class="rounded bg-white/90 p-1 text-slate-600 shadow-sm hover:text-rose-600 dark:bg-slate-900/90 dark:text-slate-300 dark:hover:text-rose-400" title="حذف المرفق">
                                                 <x-icon name="trash" class="size-3.5" />
                                             </button>

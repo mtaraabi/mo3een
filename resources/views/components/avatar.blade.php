@@ -8,4 +8,4 @@
     ];
 @endphp
 
-<span title="{{ $user->name }}" {{ $attributes->class(['inline-flex shrink-0 items-center justify-center rounded-full font-medium ring-2 ring-white', $sizes[$size], $user->avatarClasses()]) }}>{{ $user->initials() }}</span>
+<span title="{{ $user->name }}" {{ $attributes->class(['inline-flex shrink-0 items-center justify-center rounded-full font-medium ring-2 ring-white dark:ring-slate-900', $sizes[$size], $user->avatarClasses()]) }}>{{ $user->initials() }}</span>

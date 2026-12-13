@@ -22,6 +22,14 @@ class Task extends Model
     /** @use HasFactory<TaskFactory> */
     use HasFactory;
 
+    protected static function booted(): void
+    {
+        // Rows go with the task through the database cascade; the files have to be removed here.
+        static::deleting(function (Task $task): void {
+            $task->attachments()->get()->each->delete();
+        });
+    }
+
     protected function casts(): array
     {
         return [
@@ -70,6 +78,11 @@ class Task extends Model
     public function comments(): HasMany
     {
         return $this->hasMany(Comment::class)->latest();
+    }
+
+    public function attachments(): HasMany
+    {
+        return $this->hasMany(Attachment::class)->oldest();
     }
 
     public function activities(): HasMany

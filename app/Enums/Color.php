@@ -35,15 +35,15 @@ enum Color: string
     public function tagClasses(): string
     {
         return match ($this) {
-            self::Violet => 'bg-violet-100 text-violet-800',
-            self::Teal => 'bg-teal-100 text-teal-800',
-            self::Orange => 'bg-orange-100 text-orange-800',
-            self::Pink => 'bg-pink-100 text-pink-800',
-            self::Sky => 'bg-sky-100 text-sky-800',
-            self::Emerald => 'bg-emerald-100 text-emerald-800',
-            self::Amber => 'bg-amber-100 text-amber-800',
-            self::Rose => 'bg-rose-100 text-rose-800',
-            self::Slate => 'bg-slate-100 text-slate-700',
+            self::Violet => 'bg-violet-100 dark:bg-violet-500/15 text-violet-800 dark:text-violet-300',
+            self::Teal => 'bg-teal-100 dark:bg-teal-500/15 text-teal-800 dark:text-teal-300',
+            self::Orange => 'bg-orange-100 dark:bg-orange-500/15 text-orange-800 dark:text-orange-300',
+            self::Pink => 'bg-pink-100 dark:bg-pink-500/15 text-pink-800 dark:text-pink-300',
+            self::Sky => 'bg-sky-100 dark:bg-sky-500/15 text-sky-800 dark:text-sky-300',
+            self::Emerald => 'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300',
+            self::Amber => 'bg-amber-100 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300',
+            self::Rose => 'bg-rose-100 dark:bg-rose-500/15 text-rose-800 dark:text-rose-300',
+            self::Slate => 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300',
         };
     }
 }

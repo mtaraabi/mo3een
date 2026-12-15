@@ -3,6 +3,7 @@
 @import '@fontsource/ibm-plex-sans-arabic/arabic-600.css';
 @import '@fontsource/ibm-plex-sans-arabic/latin-400.css';
 @import '@fontsource/ibm-plex-sans-arabic/latin-500.css';
+@import '@fontsource/ibm-plex-sans-arabic/latin-600.css';
 @import 'tailwindcss';
 
 /* SweetAlert's own styles sit in a lower layer, so the Tailwind classes in resources/js/confirm.js win. */
@@ -15,43 +16,203 @@
 /* Dark mode follows a "dark" class on <html>, set from the user's choice before the page paints. */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+|--------------------------------------------------------------------------
+| Design tokens — see DESIGN.md
+|--------------------------------------------------------------------------
+|
+| Views use these names (bg-surface, text-fg-secondary, border-line, ...) instead of raw
+| palette colors. Each name has a light value here and a dark value in the .dark block
+| below, so views need no dark: classes for them. Change a color here and it changes
+| everywhere.
+|
+*/
 @theme {
     --font-sans: 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;
 
     /*
-     * The main action color (primary buttons, selected filters, active tabs, the logo).
-     * To use the company brand color, point these at another palette, e.g. var(--color-indigo-600),
-     * or set your own hex values.
+     * Primary color: buttons, selected items, active tabs, links, the logo.
+     * To change the whole color family, change --primary-hue in the :root block below
+     * (264 calm blue · 200 teal · 160 green · 30 orange · 0 red · 277 indigo).
      */
-    --color-primary-50: var(--color-blue-50);
-    --color-primary-100: var(--color-blue-100);
-    --color-primary-200: var(--color-blue-200);
-    --color-primary-300: var(--color-blue-300);
-    --color-primary-400: var(--color-blue-400);
-    --color-primary-500: var(--color-blue-500);
-    --color-primary-600: var(--color-blue-600);
-    --color-primary-700: var(--color-blue-700);
-    --color-primary-800: var(--color-blue-800);
-    --color-primary-900: var(--color-blue-900);
+    --color-primary-50: oklch(0.972 0.013 var(--primary-hue));
+    --color-primary-100: oklch(0.94 0.028 var(--primary-hue));
+    --color-primary-200: oklch(0.885 0.05 var(--primary-hue));
+    --color-primary-300: oklch(0.805 0.085 var(--primary-hue));
+    --color-primary-400: oklch(0.715 0.12 var(--primary-hue));
+    --color-primary-500: oklch(0.62 0.145 var(--primary-hue));
+    --color-primary-600: oklch(0.535 0.15 var(--primary-hue));
+    --color-primary-700: oklch(0.465 0.135 var(--primary-hue));
+    --color-primary-800: oklch(0.395 0.11 var(--primary-hue));
+    --color-primary-900: oklch(0.335 0.085 var(--primary-hue));
+    --color-primary-950: oklch(0.255 0.06 var(--primary-hue));
+
+    /* Surfaces */
+    --color-canvas: #ffffff; /* page background */
+    --color-sidebar: #f4f5f9; /* sidebar and board columns */
+    --color-subtle: #f8fafc; /* table headers, quiet panels */
+    --color-surface: #ffffff; /* cards, drawer, menus, dialogs */
+    --color-input: #ffffff;
+    --color-soft: #f1f5f9; /* neutral chips and pills */
+    --color-hover: rgb(15 23 42 / 0.045); /* row and item hover, works on any surface */
+    --color-hover-strong: rgb(15 23 42 / 0.08);
+    --color-overlay: rgb(15 23 42 / 0.4);
+
+    /* Selection and actions */
+    --color-selected: var(--color-primary-100);
+    --color-selected-fg: var(--color-primary-700);
+    --color-selected-line: var(--color-primary-200);
+    --color-accent: var(--color-primary-600); /* links, active tab line, focus */
+    --color-action: var(--color-primary-600); /* primary button */
+    --color-action-hover: var(--color-primary-700);
+
+    /* Text: fg for content, fg-secondary for metadata (dates, counts, names), fg-muted for icons and placeholders only */
+    --color-fg: #0f172a;
+    --color-fg-secondary: #5f6f85;
+    --color-fg-muted: #8391a5;
+
+    /* Lines */
+    --color-line: #e2e8f0;
+    --color-line-soft: #eef1f5; /* row separators */
+    --color-line-strong: #cbd5e1; /* inputs, dashed areas */
+
+    /* Task statuses */
+    --color-status-new: #f1f5f9;
+    --color-status-new-fg: #475569;
+    --color-status-progress: #e0f2fe;
+    --color-status-progress-fg: #0369a1;
+    --color-status-review: #fef3c7;
+    --color-status-review-fg: #92400e;
+    --color-status-done: #d1fae5;
+    --color-status-done-fg: #047857;
+
+    /* Type scale: sizes with roomier line heights for Arabic */
+    --text-xs: 0.75rem;
+    --text-xs--line-height: 1.125rem;
+    --text-meta: 0.8125rem; /* 13px metadata */
+    --text-meta--line-height: 1.25rem;
+    --text-sm: 0.875rem;
+    --text-sm--line-height: 1.375rem;
+    --text-base: 1rem;
+    --text-base--line-height: 1.625rem;
+    --text-title: 1.375rem; /* 22px page titles */
+    --text-title--line-height: 2rem;
+
+    /* Motion: short and quiet. */
+    --animate-drawer-in: drawer-in 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+
+    @keyframes drawer-in {
+        from {
+            opacity: 0;
+            transform: translateX(-1.5rem);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
 }
 
 @layer base {
-    [x-cloak] {
-        display: none !important;
+    :root {
+        --primary-hue: 264;
     }
 
-    /* Native controls (date pickers, selects, scrollbars) follow the theme too. */
     .dark {
         color-scheme: dark;
+
+        --color-canvas: #0b1120;
+        --color-sidebar: #111827;
+        --color-subtle: #151d2e;
+        --color-surface: #1a2335;
+        --color-input: #111827;
+        --color-soft: #243044;
+        --color-hover: rgb(241 245 249 / 0.055);
+        --color-hover-strong: rgb(241 245 249 / 0.09);
+        --color-overlay: rgb(2 6 23 / 0.6);
+
+        --color-selected: color-mix(in oklab, var(--color-primary-400) 16%, #111827);
+        --color-selected-fg: var(--color-primary-200);
+        --color-selected-line: color-mix(in oklab, var(--color-primary-400) 40%, transparent);
+        --color-accent: var(--color-primary-400);
+        --color-action: var(--color-primary-600);
+        --color-action-hover: var(--color-primary-500);
+
+        --color-fg: #f1f5f9;
+        --color-fg-secondary: #a1aec2;
+        --color-fg-muted: #7c8aa0;
+
+        --color-line: #303d51;
+        --color-line-soft: #243044;
+        --color-line-strong: #3b4a61;
+
+        --color-status-new: #263244;
+        --color-status-new-fg: #cbd5e1;
+        --color-status-progress: #102d42;
+        --color-status-progress-fg: #7dd3fc;
+        --color-status-review: #3a2a14;
+        --color-status-review-fg: #fcd34d;
+        --color-status-done: #10362d;
+        --color-status-done-fg: #6ee7b7;
+    }
+
+    [x-cloak] {
+        display: none !important;
     }
 
     button:not(:disabled),
     [role='button']:not(:disabled) {
         cursor: pointer;
     }
+
+    input[type='checkbox'],
+    input[type='radio'] {
+        accent-color: var(--color-accent);
+    }
+
+    /* Keep motion for people who want it. */
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        ::before,
+        ::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}
+
+@layer components {
+    /* Filter and toolbar chips: 32px, quiet until selected. */
+    .chip {
+        @apply inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 text-meta font-medium whitespace-nowrap text-fg-secondary transition-colors duration-150 hover:bg-hover hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 [&_svg]:size-4 [&_svg]:shrink-0;
+    }
+
+    .chip-on {
+        @apply border-selected-line bg-selected text-selected-fg hover:bg-selected hover:text-selected-fg;
+    }
+
+    /* Page-level tabs (List / Board / Calendar, sprint views). */
+    .tab {
+        @apply -mb-px flex h-10 items-center gap-1.5 border-b-2 border-transparent px-0.5 text-sm font-medium text-fg-secondary transition-colors duration-150 hover:text-fg [&_svg]:size-4;
+    }
+
+    .tab-on {
+        @apply border-accent text-fg [&_svg]:text-accent;
+    }
+
+    /* Text inputs, selects and textareas share one look. */
+    .field {
+        @apply block w-full rounded-lg border border-line-strong bg-input px-3 text-sm text-fg transition-colors duration-150 placeholder:text-fg-muted focus:border-accent focus:outline-none focus:ring-3 focus:ring-accent/15 disabled:cursor-not-allowed disabled:opacity-60;
+    }
 }
 
 /* Styles for the item being dragged by wire:sort. */
 .sortable-ghost {
     @apply opacity-40;
+}
+
+.sortable-chosen {
+    @apply shadow-lg ring-2 ring-accent/30;
 }

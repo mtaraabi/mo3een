@@ -43,7 +43,7 @@ enum Color: string
             self::Emerald => 'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300',
             self::Amber => 'bg-amber-100 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300',
             self::Rose => 'bg-rose-100 dark:bg-rose-500/15 text-rose-800 dark:text-rose-300',
-            self::Slate => 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300',
+            self::Slate => 'bg-soft text-fg',
         };
     }
 }

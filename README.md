@@ -435,8 +435,8 @@ ATTACHMENTS_IMAGE_QUALITY=75
 
 - كل موظف يختار المظهر من الزر اللي جنب اسمه **أسفل القائمة الجانبية**: فاتح، داكن، أو حسب الجهاز (الافتراضي). الاختيار ينحفظ له في عمود `theme` بجدول `users`.
 - المظهر ينطبق قبل ما تنرسم الصفحة (`resources/views/partials/theme-script.blade.php`)، فما فيه وميض أبيض.
-- كلاسات الداكن مكتوبة جنب الفاتح بـ `dark:` (مثال: `bg-white dark:bg-slate-900`). أي عنصر جديد، أضف له مقابله الداكن.
-- **اللون الأساسي** (الأزرار، التبويب المختار، الشعار) اسمه `primary`. تغيّره من مكان واحد: `@theme` في `resources/css/app.css`. الحين هو أزرق، وتقدر تحطه أي لون من ألوان Tailwind أو لون الهوية بكود hex، وبعدها `npm run build`.
+- الألوان بأسماء أدوار (`bg-surface`، `text-fg-secondary`، `border-line`…) معرّفة مرة وحدة في `resources/css/app.css`، ولكل اسم قيمة للفاتح وقيمة للداكن، فما تحتاج تكتب `dark:`. التفاصيل كلها في [`DESIGN.md`](DESIGN.md).
+- **اللون الأساسي** (الأزرار، المختار، التبويب، الشعار) يتغير من رقم واحد: `--primary-hue` في `resources/css/app.css` (264 أزرق هادئ، 200 تركوازي، 160 أخضر…)، وبعدها `npm run build`.
 
 ## وين تلقى الأشياء في الكود
 
@@ -455,7 +455,7 @@ ATTACHMENTS_IMAGE_QUALITY=75
 | الشاشات | `resources/views/livewire/` |
 | منطق الشاشات | `app/Livewire/` |
 | المكونات المشتركة (زر، نافذة، قائمة منسدلة) | `resources/views/components/` |
-| الخط واللون الأساسي (`primary`) وإعدادات Tailwind | `resources/css/app.css` |
+| الألوان والخط والمقاسات (design tokens) | `resources/css/app.css` و `DESIGN.md` |
 | رسائل التحقق بالعربي | `lang/ar/validation.php` |
 | موعد الإيميل اليومي | `routes/console.php` |
 

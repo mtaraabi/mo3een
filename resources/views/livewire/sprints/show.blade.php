@@ -9,7 +9,7 @@
     {{-- Header --}}
     <div class="border-b border-line px-6 pt-5 lg:px-8">
         <a href="{{ route('sprints.index') }}" wire:navigate class="inline-flex items-center gap-1 text-meta text-fg-secondary transition-colors hover:text-fg">
-            الـ Sprints <x-icon name="chevron-left" class="size-3.5 text-fg-muted" />
+            الـ Sprints @icon('chevron-left', 'size-3.5 text-fg-muted')
         </a>
 
         <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -37,7 +37,7 @@
 
         @if ($sprint->isActive() && $sprint->ends_on->isBefore(today()) && $this->canManage)
             <div class="mt-3 flex items-center gap-2 rounded-lg border border-rose-500/25 bg-rose-500/10 px-3 py-2 text-sm text-rose-800 dark:text-rose-200">
-                <x-icon name="alert" class="size-4 shrink-0" />
+                @icon('alert', 'size-4 shrink-0')
                 فترة الـ Sprint خلصت. أنهِه عشان تنتقل المهام اللي ما خلصت للي بعده.
             </div>
         @endif
@@ -48,18 +48,18 @@
         @endphp
         <div class="mt-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,2fr)]">
             <div class="rounded-lg border border-line bg-surface px-4 py-3">
-                <div class="flex items-center gap-1.5 text-xs text-fg-secondary"><x-icon name="calendar" class="size-3.5 text-fg-muted" /> الفترة</div>
+                <div class="flex items-center gap-1.5 text-xs text-fg-secondary">@icon('calendar', 'size-3.5 text-fg-muted') الفترة</div>
                 <div class="mt-1 text-sm font-semibold text-fg">{{ $sprint->rangeLabel() }}</div>
             </div>
             <div class="rounded-lg border border-line bg-surface px-4 py-3">
-                <div class="flex items-center gap-1.5 text-xs text-fg-secondary"><x-icon name="history" class="size-3.5 text-fg-muted" /> الوقت المتبقي</div>
+                <div class="flex items-center gap-1.5 text-xs text-fg-secondary">@icon('history', 'size-3.5 text-fg-muted') الوقت المتبقي</div>
                 <div @class(['mt-1 text-sm font-semibold', 'text-rose-600 dark:text-rose-400' => $ended, 'text-fg' => ! $ended])>
                     {{ $sprint->isActive() ? $sprint->timeLeftLabel() : $sprint->status->label() }}
                 </div>
             </div>
             <div class="rounded-lg border border-line bg-surface px-4 py-3">
                 <div class="flex items-center justify-between gap-2 text-xs text-fg-secondary">
-                    <span class="flex items-center gap-1.5"><x-icon name="check-circle" class="size-3.5 text-fg-muted" /> التقدم</span>
+                    <span class="flex items-center gap-1.5">@icon('check-circle', 'size-3.5 text-fg-muted') التقدم</span>
                     <span class="font-semibold tabular-nums text-fg">{{ $percent }}٪</span>
                 </div>
                 <div class="mt-2 h-2 overflow-hidden rounded-full bg-soft">
@@ -94,7 +94,7 @@
     <div class="flex-1 px-6 py-5 lg:px-8">
         @if ($this->hiddenCount > 0)
             <p class="mb-3 flex items-center gap-1.5 text-xs text-fg-secondary">
-                <x-icon name="lock" class="size-3.5" /> فيه {{ $this->hiddenCount }} مهام في مشاريع خاصة ما أنت عضو فيها، محسوبة في التقدم بس ما تظهر لك.
+                @icon('lock', 'size-3.5') فيه {{ $this->hiddenCount }} مهام في مشاريع خاصة ما أنت عضو فيها، محسوبة في التقدم بس ما تظهر لك.
             </p>
         @endif
 
@@ -134,7 +134,7 @@
                                                 <span @class(['flex items-center gap-1', 'rounded-md bg-rose-500/10 px-1.5 py-0.5 font-medium text-rose-600 dark:text-rose-300' => $task->isOverdue()]) @if ($task->isOverdue()) title="متأخرة" @endif><x-icon name="calendar" @class(['size-3.5', 'text-fg-muted' => ! $task->isOverdue()]) />{{ $task->dueLabel() }}</span>
                                             @endif
                                             @if ($task->priority !== \App\Enums\TaskPriority::Low)
-                                                <x-icon name="flag" class="size-3.5 {{ $task->priority->textClasses() }}" />
+                                                @icon('flag', 'size-3.5 '.($task->priority->textClasses()))
                                             @endif
                                             <x-avatars :users="$task->assignees" class="ms-auto" />
                                         </div>
@@ -157,7 +157,7 @@
                                 <x-avatar :user="$person['user']" class="ring-0" />
                                 <span class="font-semibold text-fg">{{ $person['user']->name }}</span>
                             @else
-                                <span class="flex size-7 items-center justify-center rounded-full border border-dashed border-line-strong text-fg-muted"><x-icon name="user" class="size-4" /></span>
+                                <span class="flex size-7 items-center justify-center rounded-full border border-dashed border-line-strong text-fg-muted">@icon('user', 'size-4')</span>
                                 <span class="font-medium text-fg-secondary">بدون مكلف</span>
                             @endif
                             <div class="ms-auto flex w-48 items-center gap-2">
@@ -179,7 +179,7 @@
                                     <span @class(['w-20 text-end text-meta', 'font-medium text-rose-600 dark:text-rose-400' => $task->isOverdue(), 'text-fg-secondary' => ! $task->isOverdue()])>{{ $task->dueLabel() }}</span>
                                     @if ($this->canManage && $sprint->isOpen() && ($editable[$task->project_id] ?? false))
                                         <button type="button" wire:click="removeTask({{ $task->id }})" class="flex size-7 items-center justify-center rounded-md text-fg-muted opacity-0 transition hover:bg-rose-500/10 hover:text-rose-600 group-hover/row:opacity-100 focus:opacity-100 dark:hover:text-rose-400" title="شيلها من الـ Sprint">
-                                            <x-icon name="x" class="size-4" />
+                                            @icon('x', 'size-4')
                                         </button>
                                     @endif
                                 </div>
@@ -219,7 +219,7 @@
             <div class="flex items-center gap-2">
                 @if ($this->canDelete)
                     <x-button variant="ghost" size="sm" class="text-rose-600 dark:text-rose-400" wire:click="delete" wire:confirm="تحذف الـ Sprint؟" data-confirm-text="المهام تبقى في مشاريعها بتواريخها." data-confirm-button="حذف الـ Sprint">
-                        <x-icon name="trash" class="size-4" /> حذف
+                        @icon('trash', 'size-4') حذف
                     </x-button>
                 @endif
                 <x-button class="ms-auto" wire:click="$set('showEdit', false)">إلغاء</x-button>

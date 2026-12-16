@@ -451,6 +451,7 @@ ATTACHMENTS_IMAGE_QUALITY=75
 | قواعد الـ Sprints (التواريخ، البدء، الإنهاء) | `app/Support/SprintPlanner.php` |
 | حد حجم المرفقات وضغط الصور | `config/attachments.php` و `app/Support/ImageCompressor.php` |
 | نوافذ التأكيد (SweetAlert): شكلها وألوانها | `resources/js/confirm.js` |
+| صف المهمة في الـ List وقائمته المشتركة | `app/Livewire/Projects/TaskRow.php` و `resources/views/livewire/projects/task-row.blade.php` و `rowMenu` في `resources/js/app.js` |
 | قراءة سطور الاجتماع (@، التواريخ، #) | `app/Support/MeetingParser.php` |
 | الشاشات | `resources/views/livewire/` |
 | منطق الشاشات | `app/Livewire/` |

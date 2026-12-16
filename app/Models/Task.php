@@ -113,6 +113,28 @@ class Task extends Model
         return $this->status === TaskStatus::Done;
     }
 
+    /**
+     * A short fingerprint of everything a list row shows. The List view uses it in the row's
+     * wire:key, so a row is drawn again only when one of these changes.
+     */
+    public function rowSignature(): string
+    {
+        return hash('xxh3', json_encode([
+            $this->title,
+            $this->status,
+            $this->priority,
+            $this->due_date?->toDateString(),
+            $this->sprint_id,
+            $this->sprint?->status,
+            $this->assignees->modelKeys(),
+            $this->subtasks_count,
+            $this->done_subtasks_count,
+            $this->attachments_count,
+            $this->comments_count,
+            today()->toDateString(),
+        ]));
+    }
+
     public function isOverdue(): bool
     {
         return ! $this->isDone() && $this->due_date !== null && $this->due_date->isBefore(today());

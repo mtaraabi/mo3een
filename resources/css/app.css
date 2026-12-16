@@ -184,6 +184,44 @@
 }
 
 @layer components {
+    /* Outline icons (<x-icon> / @icon): stroke settings live here instead of on every <svg>. */
+    .ic {
+        flex-shrink: 0;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.75;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .ic-bold {
+        stroke-width: 3;
+    }
+
+    /* Status pill (also used by <x-status-badge>); add the status' badgeClasses(). */
+    .badge {
+        @apply inline-flex h-6 items-center gap-1.5 rounded-md px-2 text-xs font-medium whitespace-nowrap;
+    }
+
+    .badge-dot {
+        @apply size-1.5 shrink-0 rounded-full bg-current opacity-70;
+    }
+
+    /* Initials avatar (also used by <x-avatar>). */
+    .avatar {
+        @apply inline-flex shrink-0 items-center justify-center rounded-full font-medium ring-2 ring-surface;
+    }
+
+    /* Columns of the project List view: task · assignees · date · priority · status. */
+    .task-grid {
+        @apply grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 md:grid-cols-[minmax(0,1fr)_7rem_6.5rem_6.5rem_7.5rem];
+    }
+
+    /* Small inline buttons inside task rows (date, priority, assignees). */
+    .row-btn {
+        @apply flex h-7 items-center gap-1 rounded-md px-1.5 text-meta transition-colors hover:bg-hover-strong;
+    }
+
     /* Filter and toolbar chips: 32px, quiet until selected. */
     .chip {
         @apply inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 text-meta font-medium whitespace-nowrap text-fg-secondary transition-colors duration-150 hover:bg-hover hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 [&_svg]:size-4 [&_svg]:shrink-0;

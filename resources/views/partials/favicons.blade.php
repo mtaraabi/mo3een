@@ -8,3 +8,13 @@
 <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
 <meta name="application-name" content="{{ config('app.name') }}">
 <meta name="apple-mobile-web-app-title" content="{{ config('app.name') }}">
+
+{{-- Installed on a phone's home screen: open full screen, with the status bar over our colored top bar.
+     theme-color is kept in step with the light/dark choice by resources/js/app-shell.js. --}}
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#3F65C5">
+@foreach (\App\Support\SplashScreens::all() as $splash)
+    <link rel="apple-touch-startup-image" href="{{ asset('splash/'.$splash['file']) }}" media="{{ $splash['media'] }}">
+@endforeach

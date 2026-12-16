@@ -1,17 +1,20 @@
 @php
-    // Navigation rows: 36px high, 18px icons, selected = tinted background + semibold.
+    // Navigation rows: 36px high with 18px icons on computers; 44px with 22px icons on phones (finger size).
     $link = fn (bool $active) => $active
-        ? 'group/nav flex h-9 items-center gap-2.5 rounded-md bg-selected px-2.5 text-sm font-semibold text-selected-fg transition-colors duration-150'
-        : 'group/nav flex h-9 items-center gap-2.5 rounded-md px-2.5 text-sm font-medium text-fg-secondary transition-colors duration-150 hover:bg-hover hover:text-fg';
-    $icon = fn (bool $active) => $active ? 'size-[18px] text-selected-fg' : 'size-[18px] text-fg-muted group-hover/nav:text-fg-secondary';
-    $heading = 'px-2.5 pb-1.5 text-xs font-medium text-fg-secondary';
+        ? 'group/nav flex h-11 items-center gap-3 rounded-lg bg-selected px-3 text-[15px] font-semibold text-selected-fg transition-colors duration-150 lg:h-9 lg:gap-2.5 lg:rounded-md lg:px-2.5 lg:text-sm'
+        : 'group/nav flex h-11 items-center gap-3 rounded-lg px-3 text-[15px] font-medium text-fg-secondary transition-colors duration-150 hover:bg-hover hover:text-fg active:bg-hover-strong lg:h-9 lg:gap-2.5 lg:rounded-md lg:px-2.5 lg:text-sm';
+    $icon = fn (bool $active) => $active ? 'size-[22px] text-selected-fg lg:size-[18px]' : 'size-[22px] text-fg-muted group-hover/nav:text-fg-secondary lg:size-[18px]';
+    $heading = 'px-3 pb-1.5 text-xs font-medium text-fg-secondary lg:px-2.5';
 @endphp
 
-<aside class="flex h-full w-[248px] flex-col border-e border-line bg-sidebar">
-    <div class="flex h-14 shrink-0 items-center px-4">
+<aside class="flex h-full w-[min(86vw,22rem)] flex-col border-e border-line bg-sidebar pt-[env(safe-area-inset-top)] lg:w-[248px] lg:pt-0">
+    <div class="flex h-16 shrink-0 items-center px-4 lg:h-14">
         <a href="{{ route('my-tasks') }}" wire:navigate class="rounded-md" aria-label="الرئيسية">
             <x-logo class="h-8" />
         </a>
+        <button type="button" @click="sidebarOpen = false" class="ms-auto flex size-10 items-center justify-center rounded-xl text-fg-secondary active:bg-hover lg:hidden" aria-label="إغلاق القائمة">
+            <x-icon name="x" class="size-6" />
+        </button>
     </div>
 
     <nav class="flex-1 overflow-y-auto px-3 pt-2 pb-4">
@@ -65,7 +68,7 @@
                 @foreach ($projects as $project)
                     @php $active = request()->route('project')?->id === $project->id; @endphp
                     <a href="{{ route('projects.show', $project) }}" wire:navigate wire:key="nav-project-{{ $project->id }}" class="{{ $link($active) }}">
-                        <span class="flex size-[18px] shrink-0 items-center justify-center">
+                        <span class="flex size-[22px] shrink-0 items-center justify-center lg:size-[18px]">
                             <span class="size-2.5 rounded-[3px] {{ $project->color->dotClasses() }}"></span>
                         </span>
                         <span class="truncate">{{ $project->name }}</span>
@@ -103,7 +106,7 @@
         @endif
     </nav>
 
-    <div class="flex shrink-0 items-center gap-1 border-t border-line p-2.5">
+    <div class="flex shrink-0 items-center gap-1 border-t border-line p-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
         <a href="{{ route('profile') }}" wire:navigate class="flex min-w-0 flex-1 items-center gap-2.5 rounded-md p-1.5 transition-colors duration-150 hover:bg-hover" title="حسابي">
             <x-avatar :user="$user" size="lg" class="!ring-0" />
             <div class="min-w-0 flex-1 leading-tight">

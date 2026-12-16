@@ -1,4 +1,5 @@
 import './confirm'
+import './app-shell'
 
 /**
  * Task attachments: pick, drop or paste files, check them in the browser,

@@ -14,7 +14,7 @@
             @keydown.escape.window="preview ? preview = null : $wire.close()"
             @paste="paste($event)"
             @dragenter.prevent="if (canUpload && $event.dataTransfer?.types.includes('Files')) dragging = true"
-            class="fixed inset-y-0 end-0 z-50 flex w-full max-w-lg animate-drawer-in flex-col border-s border-line bg-surface shadow-2xl shadow-slate-900/10 dark:shadow-black/40">
+            class="fixed inset-y-0 end-0 z-50 flex w-full max-w-lg animate-sheet-in flex-col border-s border-line bg-surface pt-[env(safe-area-inset-top)] shadow-2xl shadow-slate-900/10 sm:animate-drawer-in dark:shadow-black/40">
             {{-- Drop files anywhere on the panel --}}
             <div x-cloak x-show="dragging" @dragover.prevent @dragleave.prevent="dragging = false" @drop.prevent="drop($event)"
                 class="absolute inset-0 z-20 m-2 flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-accent bg-surface/95 text-selected-fg">
@@ -356,7 +356,7 @@
             </div>
 
             {{-- Comment box --}}
-            <form wire:submit="addComment" class="shrink-0 border-t border-line bg-surface px-5 py-3">
+            <form wire:submit="addComment" class="shrink-0 border-t border-line bg-surface px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
                 <div class="flex items-end gap-2">
                     <textarea wire:model="newComment" rows="1" placeholder="اكتب تعليق… واستخدم @ للإشارة لزميل"
                         @keydown.enter="if (! $event.shiftKey) { $event.preventDefault(); $wire.addComment() }"

@@ -22,6 +22,15 @@ class TaskRow extends Component
     #[Locked]
     public bool $canUpdate = false;
 
+    /**
+     * Rows normally never call the server themselves. If one does (a $refresh from an old page),
+     * make sure the person can still see the project.
+     */
+    public function hydrate(): void
+    {
+        $this->authorize('view', $this->task->project);
+    }
+
     public function render(): View
     {
         return view('livewire.projects.task-row');

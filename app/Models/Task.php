@@ -124,6 +124,7 @@ class Task extends Model
             $this->status,
             $this->priority,
             $this->due_date?->toDateString(),
+            $this->section_id,
             $this->sprint_id,
             $this->sprint?->status,
             $this->assignees->modelKeys(),

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\ProjectRole;
 use App\Enums\TaskStatus;
 use App\Livewire\Projects\Show;
+use App\Livewire\Projects\TaskRow;
 use App\Models\Project;
 use App\Models\Section;
 use App\Models\Task;
@@ -60,6 +61,20 @@ class ListPerformanceTest extends TestCase
 
         Livewire::actingAs($viewer)->test(Show::class, ['project' => $project])
             ->assertDontSeeHtml('x-data="rowMenu"');
+    }
+
+    public function test_a_row_cannot_be_reloaded_by_someone_who_lost_access(): void
+    {
+        $project = Project::factory()->private()->create();
+        $task = Task::factory()->for($project)->create(['title' => 'مهمة سرية']);
+        $member = $this->userWithPermissions(['projects.view', 'tasks.view']);
+        $project->members()->attach($member, ['role' => ProjectRole::Member->value]);
+
+        $row = Livewire::actingAs($member)->test(TaskRow::class, ['task' => $task])->assertSee('مهمة سرية');
+
+        $project->members()->detach($member);
+
+        $row->call('$refresh')->assertForbidden();
     }
 
     public function test_icons_point_at_the_sprite(): void

@@ -19,7 +19,7 @@
                 <span class="rounded-md bg-soft px-1.5 text-xs font-medium tabular-nums text-fg-secondary">{{ $tasksBySection->get('')->count() }}</span>
             </div>
             @foreach ($tasksBySection->get('') as $task)
-                <livewire:projects.task-row :task="$task" :can-update="$this->canUpdate" :key="'task-'.$task->id.'-'.$task->rowSignature()" />
+                <livewire:projects.task-row :task="$task" :can-update="$this->canUpdate" :key="'task-'.$task->id.'-'.$task->rowSignature().($this->canUpdate ? 'e' : 'r')" />
             @endforeach
         </div>
     @endif
@@ -71,7 +71,7 @@
             <div x-show="! collapsed">
                 <div @if ($this->canUpdate) wire:sort="sortInSection" wire:sort:group="list-tasks" wire:sort:group-id="{{ $section->id }}" @endif class="min-h-2">
                     @foreach ($sectionTasks as $task)
-                        <livewire:projects.task-row :task="$task" :can-update="$this->canUpdate" :key="'task-'.$task->id.'-'.$task->rowSignature()" />
+                        <livewire:projects.task-row :task="$task" :can-update="$this->canUpdate" :key="'task-'.$task->id.'-'.$task->rowSignature().($this->canUpdate ? 'e' : 'r')" />
                     @endforeach
                 </div>
 
@@ -94,7 +94,7 @@
     @endif
     {{-- One menu for every row's status, priority and assignees, instead of a copy inside each row. --}}
     @if ($this->canUpdate)
-        <div x-data="rowMenu" @row-menu.window="open($event.detail)" @keydown.escape.window="close()" @scroll.window.capture.passive="close()" @resize.window="close()">
+        <div x-data="rowMenu" @row-menu.window="open($event.detail)" @keydown.escape.window="close()" @scroll.window.capture.passive="$refs.panel.contains($event.target) || close()" @resize.window="close()">
             <div x-cloak x-show="kind" x-ref="panel" @click.outside="close()" :style="position" :class="position ? '' : 'invisible'"
                 x-transition:enter="transition duration-100 ease-out" x-transition:enter-start="opacity-0 -translate-y-1" x-transition:enter-end="opacity-100 translate-y-0"
                 class="fixed z-40 max-h-80 w-56 overflow-y-auto rounded-lg border border-line bg-surface p-1 shadow-lg shadow-slate-900/5 dark:shadow-black/30">

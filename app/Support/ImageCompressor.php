@@ -46,22 +46,7 @@ class ImageCompressor
      */
     public function compress(string $path, string $mimeType): ?array
     {
-        $info = @getimagesize($path);
-
-        if ($info === false) {
-            throw new InvalidArgumentException('not an image');
-        }
-
-        [$width, $height] = $info;
-
-        if ($width * $height > $this->maxPixels) {
-            throw new InvalidArgumentException('image too large');
-        }
-
-        $this->ensureMemory();
-
-        $source = $this->open($path, $mimeType) ?? throw new InvalidArgumentException('not an image');
-        $source = $this->orient($source, $path, $mimeType);
+        $source = $this->load($path, $mimeType);
 
         $width = imagesx($source);
         $height = imagesy($source);
@@ -83,6 +68,63 @@ class ImageCompressor
         }
 
         return ['contents' => $contents, 'width' => $newWidth, 'height' => $newHeight];
+    }
+
+    /**
+     * Crops the middle square of the image, scales it to $size × $size and returns the WebP bytes.
+     * Used for profile photos, so a 2 MB phone photo becomes a 10–20 KB avatar.
+     *
+     * @throws InvalidArgumentException when the file is not a readable image or is too large to open safely.
+     */
+    public function square(string $path, string $mimeType, int $size, int $quality): string
+    {
+        $source = $this->load($path, $mimeType);
+
+        $width = imagesx($source);
+        $height = imagesy($source);
+        $side = min($width, $height);
+        $target = min($size, $side);
+
+        $image = imagecreatetruecolor($target, $target);
+        imagealphablending($image, false);
+        imagesavealpha($image, true);
+        imagecopyresampled($image, $source, 0, 0, intdiv($width - $side, 2), intdiv($height - $side, 2), $target, $target, $side, $side);
+
+        ob_start();
+        imagewebp($image, null, $quality);
+        $contents = (string) ob_get_clean();
+
+        if ($contents === '') {
+            throw new InvalidArgumentException('could not encode image');
+        }
+
+        return $contents;
+    }
+
+    /**
+     * Opens the image the right way up, refusing files that are not images or are too big to open safely.
+     *
+     * @throws InvalidArgumentException
+     */
+    private function load(string $path, string $mimeType): GdImage
+    {
+        $info = @getimagesize($path);
+
+        if ($info === false) {
+            throw new InvalidArgumentException('not an image');
+        }
+
+        [$width, $height] = $info;
+
+        if ($width * $height > $this->maxPixels) {
+            throw new InvalidArgumentException('image too large');
+        }
+
+        $this->ensureMemory();
+
+        $source = $this->open($path, $mimeType) ?? throw new InvalidArgumentException('not an image');
+
+        return $this->orient($source, $path, $mimeType);
     }
 
     /**

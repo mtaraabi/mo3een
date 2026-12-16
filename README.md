@@ -26,8 +26,9 @@
 8. [الأدوار الافتراضية](#الأدوار-الافتراضية)
 9. [الـ Sprints](#الـ-sprints)
 10. [المرفقات](#المرفقات)
-11. [الوضع الداكن واللون الأساسي](#الوضع-الداكن-واللون-الأساسي)
-12. [وين تلقى الأشياء في الكود](#وين-تلقى-الأشياء-في-الكود)
+11. [الصور الشخصية](#الصور-الشخصية)
+12. [الوضع الداكن واللون الأساسي](#الوضع-الداكن-واللون-الأساسي)
+13. [وين تلقى الأشياء في الكود](#وين-تلقى-الأشياء-في-الكود)
 
 ---
 
@@ -242,6 +243,7 @@ npm ci
 npm run build
 
 $FORGE_PHP artisan migrate --force
+$FORGE_PHP artisan storage:link
 $FORGE_PHP artisan optimize
 $FORGE_PHP artisan queue:restart
 ```
@@ -250,6 +252,7 @@ $FORGE_PHP artisan queue:restart
 |---|---|
 | `npm ci && npm run build` | يبني ملفات Tailwind و JavaScript. **بدونه تطلع الصفحة بدون تنسيق** أو يطلع خطأ "Vite manifest". |
 | `migrate --force` | يطبق أي جداول جديدة. `--force` مطلوب في الإنتاج. |
+| `storage:link` | يربط `public/storage` بمجلد الصور الشخصية. **بدونه ما تطلع صور الموظفين.** لو الرابط موجود يتخطاه بدون خطأ. |
 | `optimize` | يكاشّ الإعدادات والمسارات والصفحات عشان السرعة. |
 | `queue:restart` | **مهم:** الـ worker يحمّل الكود مرة وحدة لما يبدأ، فبدون هذا السطر يكمل يرسل الإيميلات بالكود القديم. |
 
@@ -431,6 +434,31 @@ ATTACHMENTS_IMAGE_QUALITY=75
 
 - **على Forge**: تأكد إن `upload_max_filesize` في إعدادات PHP يساوي **2M أو أكثر** (لو رفعت الحد، ارفعه هنا بعد). وضيف مجلد `storage/app/private/attachments` للنسخ الاحتياطي، أو استخدم S3.
 
+## الصور الشخصية
+
+- كل موظف يضيف صورته أو يغيّرها أو يحذفها من صفحة **حسابي**، والصورة تنحفظ أول ما يختارها.
+- **الصورة تتصغّر وقت الرفع مرة وحدة**: تنقص مربع من النص، وتصير 256×256 بكسل، وتنحفظ WebP. يعني صورة جوال حجمها 2 ميجا تصير تقريباً 10 إلى 20 كيلو. وإعادة الحفظ تشيل بيانات الموقع (GPS) وتعدّل صور الآيفون المقلوبة.
+- **الصور عامة** (بعكس المرفقات): تنحفظ في `storage/app/public/avatars` ويرسلها nginx مباشرة بدون ما يمر الطلب على PHP، فظهورها في مئات المهام ما يحمّل السيرفر. المتصفح ينزّل صورة كل موظف مرة وحدة بس، حتى لو تكررت في الصفحة.
+- **كل رفع ياخذ اسم ملف جديد** (`avatars/{id}-{عشوائي}.webp`)، والملف القديم ينحذف. وبما إن الرابط يتغير مع الصورة، نقدر نخلي المتصفح وCloudflare يحتفظون فيها سنة كاملة بدون ما يرجعون يتأكدون منها.
+- اللي ما عنده صورة تطلع له الحروف الأولى من اسمه مثل قبل.
+- الأنواع المسموحة: JPG وPNG وWebP، والحد 2 ميجا (نفس `ATTACHMENTS_MAX_KB`). حقل الرفع يطلب هذي الأنواع بس، فالآيفون يحوّل صور HEIC لـ JPEG بنفسه قبل ما يرسلها.
+- **على Forge**:
+  1. لازم يكون فيه سطر `storage:link` في سكربت النشر (شوف [سكربت النشر](#5-سكربت-النشر-deploy-script)).
+  2. ضيف مجلد `storage/app/public/avatars` للنسخ الاحتياطي، أو خلّ `AVATARS_DISK=s3`.
+  3. من تبويب **Files → Edit Nginx Configuration** ضيف هذا داخل `server { ... }` قبل `location ~ \.php$`:
+
+```nginx
+# الصور الشخصية: اسم الملف يتغير مع كل صورة جديدة، فنخليها في الكاش سنة.
+location ^~ /storage/avatars/ {
+    expires 1y;
+    add_header Cache-Control "public, max-age=31536000, immutable";
+    access_log off;
+    try_files $uri =404;
+}
+```
+
+- الإعدادات (المقاس والجودة والأنواع) في `config/avatars.php`.
+
 ## الوضع الداكن واللون الأساسي
 
 - كل موظف يختار المظهر من الزر اللي جنب اسمه **أسفل القائمة الجانبية**: فاتح، داكن، أو حسب الجهاز (الافتراضي). الاختيار ينحفظ له في عمود `theme` بجدول `users`.
@@ -450,6 +478,7 @@ ATTACHMENTS_IMAGE_QUALITY=75
 | تغيير الحالة والمراجعة والإشعارات | `app/Support/TaskWorkflow.php` |
 | قواعد الـ Sprints (التواريخ، البدء، الإنهاء) | `app/Support/SprintPlanner.php` |
 | حد حجم المرفقات وضغط الصور | `config/attachments.php` و `app/Support/ImageCompressor.php` |
+| الصور الشخصية: مقاسها وحفظها وشكلها | `config/avatars.php` و `app/Support/AvatarUploader.php` و `resources/views/components/avatar.blade.php` |
 | نوافذ التأكيد (SweetAlert): شكلها وألوانها | `resources/js/confirm.js` |
 | صف المهمة في الـ List وقائمته المشتركة | `app/Livewire/Projects/TaskRow.php` و `resources/views/livewire/projects/task-row.blade.php` و `rowMenu` في `resources/js/app.js` |
 | قراءة سطور الاجتماع (@، التواريخ، #) | `app/Support/MeetingParser.php` |

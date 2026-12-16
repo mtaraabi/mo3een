@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\Module;
 use App\Enums\PermissionAction;
 use App\Enums\Theme;
+use App\Support\AvatarUploader;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -14,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 #[Fillable(['name', 'username', 'email', 'password', 'role_id', 'is_active', 'theme'])]
@@ -29,6 +31,11 @@ class User extends Authenticatable
      * @var array<int, string>|null
      */
     protected ?array $permissionKeys = null;
+
+    protected static function booted(): void
+    {
+        static::deleted(fn (User $user) => (new AvatarUploader)->deleteFile($user->avatar_path));
+    }
 
     /**
      * Get the attributes that should be cast.
@@ -101,6 +108,16 @@ class User extends Authenticatable
             ->take(2)
             ->map(fn (string $word): string => mb_substr(Str::startsWith($word, 'ال') && mb_strlen($word) > 3 ? mb_substr($word, 2) : $word, 0, 1))
             ->implode('');
+    }
+
+    /**
+     * Public URL of the profile photo, or null to show the initials instead.
+     */
+    public function avatarUrl(): ?string
+    {
+        return $this->avatar_path
+            ? Storage::disk(config('avatars.disk'))->url($this->avatar_path)
+            : null;
     }
 
     /**

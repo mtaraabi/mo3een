@@ -2,19 +2,30 @@
 
 namespace App\Livewire;
 
+use App\Support\AvatarUploader;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
+use InvalidArgumentException;
 use Livewire\Attributes\Title;
 use Livewire\Component;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
+use Livewire\WithFileUploads;
 
 /**
- * Every user can change their own name, mention handle and password here.
+ * Every user can change their own photo, name, mention handle and password here.
  */
 #[Title('حسابي')]
 class Profile extends Component
 {
+    use WithFileUploads;
+
+    /**
+     * The photo is saved as soon as it is picked, like task attachments.
+     */
+    public ?TemporaryUploadedFile $photo = null;
+
     public string $name = '';
 
     public string $username = '';
@@ -29,6 +40,44 @@ class Profile extends Component
     {
         $this->name = Auth::user()->name;
         $this->username = (string) Auth::user()->username;
+    }
+
+    public function updatedPhoto(): void
+    {
+        $this->validate(['photo' => AvatarUploader::rules()], [
+            'photo.max' => 'الصورة أكبر من '.round(config('avatars.max_kb') / 1024).' ميجا.',
+            'photo.mimes' => 'الصورة لازم تكون JPG أو PNG أو WebP.',
+            'photo.extensions' => 'الصورة لازم تكون JPG أو PNG أو WebP.',
+        ], ['photo' => 'الصورة']);
+
+        try {
+            (new AvatarUploader)->store(Auth::user(), $this->photo);
+        } catch (InvalidArgumentException) {
+            $this->addError('photo', 'ما قدرنا نقرأ الصورة. جرّب صورة ثانية.');
+
+            return;
+        } finally {
+            $this->photo?->delete();
+            $this->photo = null;
+        }
+
+        $this->refreshWith('تم تحديث صورتك');
+    }
+
+    public function removePhoto(): void
+    {
+        (new AvatarUploader)->remove(Auth::user());
+
+        $this->refreshWith('تم حذف صورتك');
+    }
+
+    /**
+     * Reload the page so the sidebar and menus show the new photo too.
+     */
+    private function refreshWith(string $message): void
+    {
+        session()->flash('toast', $message);
+        $this->redirectRoute('profile', navigate: true);
     }
 
     public function saveProfile(): void

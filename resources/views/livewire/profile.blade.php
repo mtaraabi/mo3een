@@ -1,6 +1,30 @@
 <div class="mx-auto max-w-2xl px-6 py-7 lg:px-8">
     <h1 class="text-title font-semibold text-fg">حسابي</h1>
 
+    <div class="mt-6 flex items-center gap-4 rounded-xl border border-line p-5 bg-surface">
+        <div class="relative shrink-0">
+            <x-avatar :user="auth()->user()" size="xl" class="!ring-0" />
+            <div wire:loading.flex wire:target="photo, removePhoto" class="absolute inset-0 items-center justify-center rounded-full bg-surface/70">
+                <span class="size-5 animate-spin rounded-full border-2 border-accent border-t-transparent"></span>
+            </div>
+        </div>
+        <div class="min-w-0 flex-1">
+            <h2 class="font-semibold text-fg">الصورة الشخصية</h2>
+            <p class="mt-1 text-xs text-fg-secondary">تظهر لزملائك في المهام والتعليقات. JPG أو PNG أو WebP، حدها {{ round(config('avatars.max_kb') / 1024) }} ميجا.</p>
+            {{-- Listing only these types makes iPhone send HEIC photos as JPEG, which the server can read. --}}
+            <div x-data class="mt-3 flex flex-wrap items-center gap-2">
+                <input x-ref="photoInput" wire:model="photo" type="file" accept="image/jpeg,image/png,image/webp" class="hidden">
+                <x-button size="sm" x-on:click="$refs.photoInput.click()" wire:loading.attr="disabled" wire:target="photo, removePhoto">
+                    {{ auth()->user()->avatar_path ? 'تغيير الصورة' : 'إضافة صورة' }}
+                </x-button>
+                @if (auth()->user()->avatar_path)
+                    <x-button size="sm" variant="ghost" wire:click="removePhoto" wire:loading.attr="disabled" wire:target="photo, removePhoto">حذف الصورة</x-button>
+                @endif
+            </div>
+            <x-input-error for="photo" />
+        </div>
+    </div>
+
     <form wire:submit="saveProfile" class="mt-6 space-y-4 rounded-xl border border-line p-5 bg-surface">
         <div class="grid gap-3 sm:grid-cols-2">
             <div>

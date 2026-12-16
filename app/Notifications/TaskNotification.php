@@ -55,7 +55,7 @@ abstract class TaskNotification extends Notification implements ShouldQueue
             ->line($this->message())
             ->line('المشروع: '.$this->task->project->name)
             ->action('فتح المهمة', $this->url())
-            ->salutation('معين');
+            ->salutation(config('app.name'));
     }
 
     /**

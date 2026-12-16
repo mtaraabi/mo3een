@@ -4,6 +4,7 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>{{ isset($title) ? $title.' — ' : '' }}{{ config('app.name') }}</title>
+        @include('partials.favicons')
         @include('partials.theme-script')
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         @livewireStyles
@@ -23,8 +24,7 @@
                     <button type="button" @click="sidebarOpen = true" class="rounded-md p-1.5 text-fg-secondary transition-colors hover:bg-hover hover:text-fg" aria-label="القائمة">
                         <x-icon name="menu" class="size-5" />
                     </button>
-                    <span class="flex size-6 items-center justify-center rounded-md bg-action text-xs font-semibold text-white">م</span>
-                    <span class="text-sm font-semibold">معين</span>
+                    <x-logo class="h-6" />
                 </div>
 
                 <div class="flex-1 overflow-y-auto">

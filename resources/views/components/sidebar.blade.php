@@ -8,12 +8,10 @@
 @endphp
 
 <aside class="flex h-full w-[248px] flex-col border-e border-line bg-sidebar">
-    <div class="flex h-14 shrink-0 items-center gap-2.5 px-4">
-        <span class="flex size-8 items-center justify-center rounded-lg bg-action text-[15px] font-semibold text-white shadow-sm shadow-primary-900/20">م</span>
-        <div class="leading-tight">
-            <div class="text-[15px] font-semibold text-fg">معين</div>
-            <div class="text-xs text-fg-secondary">رواد الترميز</div>
-        </div>
+    <div class="flex h-14 shrink-0 items-center px-4">
+        <a href="{{ route('my-tasks') }}" wire:navigate class="rounded-md" aria-label="الرئيسية">
+            <x-logo class="h-8" />
+        </a>
     </div>
 
     <nav class="flex-1 overflow-y-auto px-3 pt-2 pb-4">

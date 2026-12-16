@@ -1,7 +1,7 @@
 <div class="w-full max-w-sm">
-    <div class="mb-6 flex flex-col items-center gap-2">
-        <span class="flex size-11 items-center justify-center rounded-xl bg-action text-lg font-semibold text-white">م</span>
-        <h1 class="text-title font-semibold text-fg">معين</h1>
+    <div class="mb-8 flex flex-col items-center gap-3">
+        <h1 class="sr-only">{{ config('app.name') }}</h1>
+        <x-logo class="h-16" />
         <p class="text-sm text-fg-secondary">إدارة مهام رواد الترميز</p>
     </div>
 

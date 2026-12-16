@@ -11,7 +11,7 @@ import Swal from 'sweetalert2/dist/sweetalert2.esm.js'
  *   data-confirm-variant="danger|primary"   (default: danger for delete/remove actions)
  */
 
-const buttonBase = 'inline-flex h-10 min-w-24 items-center justify-center rounded-lg px-4 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-slate-900'
+const buttonBase = 'inline-flex h-9 min-w-24 items-center justify-center rounded-lg px-4 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-surface'
 
 const variants = {
     danger: {
@@ -20,7 +20,7 @@ const variants = {
         iconColor: 'var(--color-rose-500)',
     },
     primary: {
-        button: 'bg-primary-600 text-white hover:bg-primary-700 focus-visible:ring-primary-500 dark:bg-primary-500 dark:hover:bg-primary-400',
+        button: 'bg-action text-white hover:bg-action-hover focus-visible:ring-primary-500',
         icon: 'question',
         iconColor: 'var(--color-primary-500)',
     },
@@ -55,15 +55,15 @@ export async function confirmDialog({ title, text = '', confirmText = 'تأكي�
         inputValidator: expected ? (value) => (value === expected ? null : `اكتب "${expected}" بالضبط للتأكيد`) : undefined,
         customClass: {
             container: 'backdrop-blur-[2px]',
-            popup: 'w-[26rem] max-w-[calc(100vw-2rem)] rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900',
+            popup: 'w-[26rem] max-w-[calc(100vw-2rem)] rounded-2xl border border-line bg-surface p-6 shadow-2xl',
             icon: 'mt-1 mb-4 scale-75',
-            title: 'p-0 text-lg font-semibold text-slate-900 dark:text-slate-100',
-            htmlContainer: 'mx-0 mt-2 p-0 text-sm leading-6 text-slate-500 dark:text-slate-400',
-            input: 'mx-0 mt-4 h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 shadow-none focus:border-primary-500 focus:ring-0 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100',
-            validationMessage: 'mx-0 mt-2 rounded-lg bg-rose-50 text-sm text-rose-700 dark:bg-rose-500/10 dark:text-rose-300',
+            title: 'p-0 text-lg font-semibold text-fg',
+            htmlContainer: 'mx-0 mt-2 p-0 text-sm leading-6 text-fg-secondary',
+            input: 'mx-0 mt-4 h-10 rounded-lg border border-line-strong bg-input px-3 text-sm text-fg shadow-none focus:border-accent focus:ring-0',
+            validationMessage: 'mx-0 mt-2 rounded-lg bg-rose-500/10 text-sm text-rose-700 dark:text-rose-300',
             actions: 'mt-6 w-full gap-2',
             confirmButton: `${buttonBase} ${style.button}`,
-            cancelButton: `${buttonBase} border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 focus-visible:ring-slate-400 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200 dark:hover:bg-slate-700/70`,
+            cancelButton: `${buttonBase} border border-line bg-surface text-fg hover:bg-hover focus-visible:ring-accent/40`,
         },
     })
 

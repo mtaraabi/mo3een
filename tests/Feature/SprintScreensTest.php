@@ -159,7 +159,7 @@ class SprintScreensTest extends TestCase
             ->assertSee('مهمة ظاهرة')
             ->assertDontSee('مهمة مخفية')
             ->assertSee('فيه 1 مهام في مشاريع خاصة')
-            ->assertSee('0 من 2 منتهية');
+            ->assertSee('0 من 2 مهام منتهية');
     }
 
     public function test_the_people_tab_groups_by_the_responsible_person(): void
@@ -205,7 +205,7 @@ class SprintScreensTest extends TestCase
             ->assertRedirect(route('sprints.show', $this->sprint));
 
         $this->assertSame(SprintStatus::Active, $this->sprint->fresh()->status);
-        $this->actingAs($this->planner)->get(route('sprints.show', $this->sprint))->assertSee('Sprint يناير · 0/0')->assertSee('بدأ Sprint يناير');
+        $this->actingAs($this->planner)->get(route('sprints.show', $this->sprint))->assertSeeInOrder(['Sprint يناير', '·', '0/0'])->assertSee('بدأ Sprint يناير');
     }
 
     public function test_starting_a_second_sprint_is_refused_while_one_is_active(): void
@@ -318,7 +318,7 @@ class SprintScreensTest extends TestCase
         Task::factory()->for($this->project)->create(['sprint_id' => $this->sprint->id, 'status' => TaskStatus::Done]);
         Task::factory()->for($this->project)->create(['sprint_id' => $this->sprint->id]);
 
-        $this->actingAs($this->planner)->get(route('my-tasks'))->assertSee('Sprint يناير · 1/2');
+        $this->actingAs($this->planner)->get(route('my-tasks'))->assertSeeInOrder(['Sprint يناير', '·', '1/2']);
     }
 
     public function test_the_roles_screen_has_a_sprints_row(): void

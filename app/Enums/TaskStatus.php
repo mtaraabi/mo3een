@@ -25,10 +25,10 @@ enum TaskStatus: string
     public function badgeClasses(): string
     {
         return match ($this) {
-            self::New => 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300',
-            self::InProgress => 'bg-sky-100 dark:bg-sky-500/15 text-sky-800 dark:text-sky-300',
-            self::Review => 'bg-amber-100 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300',
-            self::Done => 'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300',
+            self::New => 'bg-status-new text-status-new-fg',
+            self::InProgress => 'bg-status-progress text-status-progress-fg',
+            self::Review => 'bg-status-review text-status-review-fg',
+            self::Done => 'bg-status-done text-status-done-fg',
         };
     }
 

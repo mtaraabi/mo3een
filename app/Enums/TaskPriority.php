@@ -20,8 +20,8 @@ enum TaskPriority: string
     public function textClasses(): string
     {
         return match ($this) {
-            self::Low => 'text-slate-500 dark:text-slate-400',
-            self::Medium => 'text-sky-700 dark:text-sky-400',
+            self::Low => 'text-fg-secondary',
+            self::Medium => 'text-amber-600 dark:text-amber-400',
             self::High => 'text-rose-600 dark:text-rose-400',
         };
     }

@@ -89,11 +89,11 @@ class MyTasks extends Component
         $endOfWeek = today()->addDays(7);
 
         $groups = [
-            'overdue' => ['label' => 'متأخرة', 'icon' => 'alert', 'tone' => 'text-rose-600', 'collapsed' => false],
-            'today' => ['label' => 'اليوم', 'icon' => 'sun', 'tone' => 'text-slate-800', 'collapsed' => false],
-            'week' => ['label' => 'خلال الأسبوع', 'icon' => 'calendar', 'tone' => 'text-slate-800', 'collapsed' => false],
-            'later' => ['label' => 'لاحقاً', 'icon' => 'clock', 'tone' => 'text-slate-600', 'collapsed' => true],
-            'none' => ['label' => 'بدون تاريخ', 'icon' => 'calendar', 'tone' => 'text-slate-600', 'collapsed' => true],
+            'overdue' => ['label' => 'متأخرة', 'icon' => 'alert', 'tone' => 'text-rose-600 dark:text-rose-400', 'collapsed' => false],
+            'today' => ['label' => 'اليوم', 'icon' => 'sun', 'tone' => 'text-fg-muted', 'collapsed' => false],
+            'week' => ['label' => 'خلال الأسبوع', 'icon' => 'calendar', 'tone' => 'text-fg-muted', 'collapsed' => false],
+            'later' => ['label' => 'لاحقاً', 'icon' => 'clock', 'tone' => 'text-fg-muted', 'collapsed' => true],
+            'none' => ['label' => 'بدون تاريخ', 'icon' => 'calendar', 'tone' => 'text-fg-muted', 'collapsed' => true],
         ];
 
         $buckets = $this->tasks->groupBy(fn (Task $task): string => match (true) {

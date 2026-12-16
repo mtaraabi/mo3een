@@ -4,9 +4,12 @@
 <div x-data="{ open: false }" @click.outside="open = false" @keydown.escape.window="open = false" {{ $attributes->class(['relative']) }}>
     <div @click="open = ! open">{{ $trigger }}</div>
 
-    <div x-cloak x-show="open" x-transition.opacity.duration.100ms @click="open = false"
+    <div x-cloak x-show="open"
+        x-transition:enter="transition duration-150 ease-out" x-transition:enter-start="opacity-0 -translate-y-1" x-transition:enter-end="opacity-100 translate-y-0"
+        x-transition:leave="transition duration-100 ease-in" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
+        @click="open = false"
         @class([
-            'absolute top-full z-30 mt-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-1 shadow-lg',
+            'absolute top-full z-30 mt-1 max-h-80 overflow-y-auto rounded-lg border border-line bg-surface p-1 shadow-lg shadow-slate-900/5 dark:shadow-black/30',
             $width,
             'start-0' => $align === 'start',
             'end-0' => $align === 'end',

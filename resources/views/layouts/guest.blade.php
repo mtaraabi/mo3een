@@ -4,11 +4,12 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>{{ isset($title) ? $title.' — ' : '' }}{{ config('app.name') }}</title>
+        @include('partials.favicons')
         @include('partials.theme-script')
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         @livewireStyles
     </head>
-    <body class="min-h-screen bg-slate-50 dark:bg-slate-950 font-sans text-slate-800 dark:text-slate-200 antialiased">
+    <body class="min-h-screen bg-subtle font-sans text-fg antialiased">
         <div class="flex min-h-screen items-center justify-center p-4">
             {{ $slot }}
         </div>

@@ -51,6 +51,6 @@ class DailyDigest extends Notification
             }
         }
 
-        return $mail->action('فتح مهامي', route('my-tasks'))->salutation('معين');
+        return $mail->action('فتح مهامي', route('my-tasks'))->salutation(config('app.name'));
     }
 }

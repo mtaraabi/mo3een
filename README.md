@@ -445,13 +445,17 @@ ATTACHMENTS_IMAGE_QUALITY=75
 - **على Forge**:
   1. لازم يكون فيه سطر `storage:link` في سكربت النشر (شوف [سكربت النشر](#5-سكربت-النشر-deploy-script)).
   2. ضيف مجلد `storage/app/public/avatars` للنسخ الاحتياطي، أو خلّ `AVATARS_DISK=s3`.
-  3. من تبويب **Files → Edit Nginx Configuration** ضيف هذا داخل `server { ... }` قبل `location ~ \.php$`:
+  3. من تبويب **Files → Edit Nginx Configuration** ضيف هذا البلوك بعد سطر `location = /robots.txt` وقبل `location ~ \.php$`:
 
 ```nginx
 # الصور الشخصية: اسم الملف يتغير مع كل صورة جديدة، فنخليها في الكاش سنة.
+# ما نستخدم expires لأنه يضيف Cache-Control ثاني مكرر.
+# nginx ما يورّث add_header للـ location اللي فيها add_header، فنعيد هيدرات الحماية هنا.
 location ^~ /storage/avatars/ {
-    expires 1y;
     add_header Cache-Control "public, max-age=31536000, immutable";
+    add_header X-Frame-Options "SAMEORIGIN";
+    add_header X-XSS-Protection "1; mode=block";
+    add_header X-Content-Type-Options "nosniff";
     access_log off;
     try_files $uri =404;
 }

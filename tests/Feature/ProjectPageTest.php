@@ -169,8 +169,8 @@ class ProjectPageTest extends TestCase
         $mine->syncAssignees([$this->member->id]);
         Task::factory()->for($this->project)->create(['title' => 'مهمة غيري', 'section_id' => $this->design->id]);
 
-        Livewire::actingAs($this->member)->test(Show::class, ['project' => $this->project])
-            ->set('assignee', 'me')
+        // Rows are child components that stay on the page while they don't change, so check a fresh render.
+        Livewire::actingAs($this->member)->withQueryParams(['assignee' => 'me'])->test(Show::class, ['project' => $this->project])
             ->assertSee('مهمتي')
             ->assertDontSee('مهمة غيري');
     }

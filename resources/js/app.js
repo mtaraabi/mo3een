@@ -5,6 +5,59 @@ import './confirm'
  * then send them to the drawer one by one (so each request stays small).
  */
 document.addEventListener('alpine:init', () => {
+    /**
+     * One shared status / priority / assignee menu for all task rows. Each row only
+     * carries a small button that sends its task id and current value here.
+     */
+    window.Alpine.data('rowMenu', () => ({
+        kind: null,
+        task: null,
+        current: null,
+        selected: [],
+        position: '',
+        openedAt: 0,
+
+        open({ kind, task, current = null, selected = [], el }) {
+            if (this.kind && this.task === task && this.kind === kind) {
+                return this.close(true)
+            }
+
+            Object.assign(this, { kind, task, current, selected: [...selected], position: '', openedAt: Date.now() })
+
+            this.$nextTick(() => {
+                const anchor = el.getBoundingClientRect()
+                const panel = this.$refs.panel.getBoundingClientRect()
+                const left = Math.max(8, Math.min(anchor.right - panel.width, window.innerWidth - panel.width - 8))
+                const below = anchor.bottom + 4
+                const top = below + panel.height > window.innerHeight - 8 ? Math.max(8, anchor.top - panel.height - 4) : below
+
+                this.position = `top: ${top}px; left: ${left}px`
+            })
+        },
+
+        close(force = false) {
+            // The click that opened the menu also reaches the "outside" listener; ignore it.
+            if (! force && Date.now() - this.openedAt < 50) {
+                return
+            }
+
+            this.kind = null
+        },
+
+        pick(method, value) {
+            this.$wire[method](this.task, value)
+            this.close(true)
+        },
+
+        toggleMember(userId) {
+            this.selected = this.selected.includes(userId)
+                ? this.selected.filter((id) => id !== userId)
+                : [...this.selected, userId]
+
+            this.$wire.toggleAssignee(this.task, userId)
+        },
+    }))
+
     window.Alpine.data('attachmentUploader', ({ maxBytes, maxLabel, extensions, canUpload }) => ({
         canUpload,
         queue: [],

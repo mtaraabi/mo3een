@@ -2,7 +2,7 @@
     @if ($showCheck)
         <button type="button" wire:click="toggleComplete({{ $task->id }})"
             class="flex size-[18px] shrink-0 items-center justify-center rounded-full border border-line-strong text-transparent transition-colors hover:border-emerald-500 hover:text-emerald-500" aria-label="تحديد كمنتهي">
-            <x-icon name="check" class="size-3" />
+            @icon('check', 'size-3')
         </button>
     @else
         <x-status-badge :status="$task->status" />
@@ -12,7 +12,7 @@
         {{ $task->title }}
     </button>
     @if ($task->relationLoaded('sprint') && $task->sprint?->isOpen())
-        <span class="hidden h-5 shrink-0 items-center gap-1 rounded-md bg-soft px-1.5 text-[11px] font-medium text-fg-secondary sm:inline-flex"><x-icon name="flag" class="size-3 text-fg-muted" />{{ $task->sprint->name }}</span>
+        <span class="hidden h-5 shrink-0 items-center gap-1 rounded-md bg-soft px-1.5 text-[11px] font-medium text-fg-secondary sm:inline-flex">@icon('flag', 'size-3 text-fg-muted'){{ $task->sprint->name }}</span>
     @endif
 
     <span class="hidden w-36 items-center gap-1.5 truncate text-meta text-fg-secondary sm:flex">

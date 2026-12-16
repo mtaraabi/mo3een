@@ -1,0 +1,2 @@
+{{-- Overlapping initials for task rows and cards. A plain include, not a component, because lists render it hundreds of times. --}}
+<span class="flex items-center -space-x-1.5 space-x-reverse">@foreach ($users->take($max ?? 3) as $user)<span title="{{ $user->name }}" class="avatar size-6 text-[10px] {{ $user->avatarClasses() }}">{{ $user->initials() }}</span>@endforeach @if ($users->count() > ($max ?? 3))<span class="avatar size-6 bg-soft text-[10px] text-fg-secondary">+{{ $users->count() - ($max ?? 3) }}</span>@endif</span>

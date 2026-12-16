@@ -30,10 +30,10 @@
         <div class="ms-auto flex items-center gap-1">
             <x-button size="sm" wire:click="calendarToday">اليوم</x-button>
             <button type="button" wire:click="shiftCalendar(-1)" class="flex size-8 items-center justify-center rounded-lg text-fg-secondary transition-colors hover:bg-hover hover:text-fg" title="{{ $isWeek ? 'الأسبوع السابق' : 'الشهر السابق' }}" aria-label="السابق">
-                <x-icon name="chevron-right" class="size-[18px]" />
+                @icon('chevron-right', 'size-[18px]')
             </button>
             <button type="button" wire:click="shiftCalendar(1)" class="flex size-8 items-center justify-center rounded-lg text-fg-secondary transition-colors hover:bg-hover hover:text-fg" title="{{ $isWeek ? 'الأسبوع التالي' : 'الشهر التالي' }}" aria-label="التالي">
-                <x-icon name="chevron-left" class="size-[18px]" />
+                @icon('chevron-left', 'size-[18px]')
             </button>
         </div>
     </div>
@@ -91,7 +91,7 @@
                                 <button type="button" @click="adding = true; $nextTick(() => $refs.input.focus())"
                                     class="ms-auto flex size-6 items-center justify-center rounded-md text-fg-muted opacity-0 transition hover:bg-hover-strong hover:text-fg group-hover/day:opacity-100 focus:opacity-100"
                                     title="إضافة مهمة في {{ $day->translatedFormat('j F') }}" aria-label="إضافة مهمة">
-                                    <x-icon name="plus" class="size-4" />
+                                    @icon('plus', 'size-4')
                                 </button>
                             @endif
                         </div>
@@ -131,7 +131,7 @@
         {{-- Tasks without a date --}}
         <aside class="w-full shrink-0 rounded-xl bg-sidebar p-3 lg:w-64">
             <div class="flex h-7 items-center gap-2 text-sm font-semibold text-fg">
-                <x-icon name="calendar" class="size-4 text-fg-muted" />
+                @icon('calendar', 'size-4 text-fg-muted')
                 بدون تاريخ
                 <span class="ms-auto text-meta font-medium tabular-nums text-fg-secondary">{{ $this->undatedTasks->count() }}</span>
             </div>

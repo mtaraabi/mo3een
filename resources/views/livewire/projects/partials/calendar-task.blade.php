@@ -31,7 +31,7 @@
                 <span class="text-[11px] font-medium text-rose-600 dark:text-rose-300">متأخرة</span>
             @endif
             @if ($task->priority === \App\Enums\TaskPriority::High)
-                <x-icon name="flag" class="size-3.5 text-rose-500" />
+                @icon('flag', 'size-3.5 text-rose-500')
             @endif
             <x-avatars :users="$task->assignees" :max="2" class="ms-auto" />
         </div>

@@ -10,6 +10,7 @@
         @livewireStyles
     </head>
     <body class="min-h-screen bg-subtle font-sans text-fg antialiased">
+    @include('partials.icon-sprite')
         <div class="flex min-h-screen items-center justify-center p-4">
             {{ $slot }}
         </div>

@@ -38,7 +38,8 @@ export async function confirmDialog({ title, text = '', confirmText = 'تأكي�
     const style = variants[variant] ?? variants.danger
 
     const result = await Swal.fire({
-        title,
+        // titleText, not title: the question can hold names people typed, and title is read as HTML.
+        titleText: title,
         text: text || undefined,
         icon: style.icon,
         iconColor: style.iconColor,

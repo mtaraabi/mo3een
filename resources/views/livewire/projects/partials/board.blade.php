@@ -30,7 +30,7 @@
                                         <span class="inline-flex h-5 items-center rounded-md px-1.5 text-[11px] font-medium {{ $task->section->color->tagClasses() }}">{{ $task->section->name }}</span>
                                     @endif
                                     @if ($task->sprint?->isOpen())
-                                        <span class="inline-flex h-5 items-center gap-1 rounded-md bg-soft px-1.5 text-[11px] font-medium text-fg-secondary"><x-icon name="flag" class="size-3 text-fg-muted" />{{ $task->sprint->name }}</span>
+                                        <span class="inline-flex h-5 items-center gap-1 rounded-md bg-soft px-1.5 text-[11px] font-medium text-fg-secondary">@icon('flag', 'size-3 text-fg-muted'){{ $task->sprint->name }}</span>
                                     @endif
                                 </div>
                             @endif
@@ -43,13 +43,13 @@
                                     <x-icon name="flag" class="size-3.5 {{ $task->priority->textClasses() }}" title="أولوية {{ $task->priority->label() }}" />
                                 @endif
                                 @if ($task->subtasks_count > 0)
-                                    <span class="flex items-center gap-0.5"><x-icon name="subtasks" class="size-3.5 text-fg-muted" />{{ $task->done_subtasks_count }}/{{ $task->subtasks_count }}</span>
+                                    <span class="flex items-center gap-0.5">@icon('subtasks', 'size-3.5 text-fg-muted'){{ $task->done_subtasks_count }}/{{ $task->subtasks_count }}</span>
                                 @endif
                                 @if ($task->attachments_count > 0)
-                                    <span class="flex items-center gap-0.5"><x-icon name="paperclip" class="size-3.5 text-fg-muted" />{{ $task->attachments_count }}</span>
+                                    <span class="flex items-center gap-0.5">@icon('paperclip', 'size-3.5 text-fg-muted'){{ $task->attachments_count }}</span>
                                 @endif
                                 @if ($task->comments_count > 0)
-                                    <span class="flex items-center gap-0.5"><x-icon name="chat" class="size-3.5 text-fg-muted" />{{ $task->comments_count }}</span>
+                                    <span class="flex items-center gap-0.5">@icon('chat', 'size-3.5 text-fg-muted'){{ $task->comments_count }}</span>
                                 @endif
                                 <x-avatars :users="$task->assignees" class="ms-auto" />
                             </div>
@@ -65,7 +65,7 @@
 
                 @if ($this->canCreate && ! $isDoneColumn)
                     <label class="mt-2 flex h-9 items-center gap-2 rounded-lg px-2 text-fg-muted transition-colors hover:bg-hover focus-within:bg-surface focus-within:ring-1 focus-within:ring-line-strong">
-                        <x-icon name="plus" class="size-4 shrink-0" />
+                        @icon('plus', 'size-4 shrink-0')
                         <input type="text" wire:model="quickAdd.status-{{ $status->value }}" wire:keydown.enter="addTask('status-{{ $status->value }}')"
                             placeholder="إضافة مهمة" class="w-full bg-transparent text-sm text-fg placeholder:text-fg-secondary focus:outline-none">
                     </label>

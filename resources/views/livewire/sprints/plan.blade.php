@@ -8,16 +8,16 @@
     {{-- Header --}}
     <div class="border-b border-line px-6 pt-5 pb-4 lg:px-8">
         <a href="{{ route('sprints.show', $sprint) }}" wire:navigate class="inline-flex items-center gap-1 text-meta text-fg-secondary transition-colors hover:text-fg">
-            الـ Sprints <x-icon name="chevron-left" class="size-3.5 text-fg-muted" /> {{ $sprint->name }} <x-icon name="chevron-left" class="size-3.5 text-fg-muted" />
+            الـ Sprints @icon('chevron-left', 'size-3.5 text-fg-muted') {{ $sprint->name }} @icon('chevron-left', 'size-3.5 text-fg-muted')
         </a>
         <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2">
             <h1 class="text-xl font-semibold text-fg">تخطيط {{ $sprint->name }}</h1>
             <span class="inline-flex h-6 items-center rounded-md px-2 text-xs font-medium {{ $sprint->status->badgeClasses() }}">{{ $sprint->status->label() }}</span>
-            <span class="inline-flex items-center gap-1.5 text-sm text-fg-secondary"><x-icon name="calendar" class="size-4 text-fg-muted" />{{ $sprint->rangeLabel() }}</span>
+            <span class="inline-flex items-center gap-1.5 text-sm text-fg-secondary">@icon('calendar', 'size-4 text-fg-muted'){{ $sprint->rangeLabel() }}</span>
         </div>
         @if ($sprint->ends_on->isBefore(today()))
             <div class="mt-3 flex items-center gap-2 rounded-lg border border-rose-500/25 bg-rose-500/10 px-3 py-2 text-sm text-rose-800 dark:text-rose-200">
-                <x-icon name="alert" class="size-4 shrink-0" />
+                @icon('alert', 'size-4 shrink-0')
                 فترة هذا الـ Sprint انتهت {{ $sprint->ends_on->translatedFormat('j F') }}، فأي مهمة تنقل تاريخها بتصير متأخرة. الأفضل تنهيه وتخطط للي بعده، أو تعدّل تاريخ نهايته.
             </div>
         @endif
@@ -33,7 +33,7 @@
                 <x-dropdown width="w-64">
                     <x-slot:trigger>
                         <button type="button" @class(['chip', 'chip-on' => $projectIds !== []])>
-                            <x-icon name="folder" class="size-4" />
+                            @icon('folder', 'size-4')
                             @if ($projectIds === [])
                                 كل المشاريع
                             @elseif (count($projectIds) === 1)
@@ -41,7 +41,7 @@
                             @else
                                 {{ count($projectIds) }} مشاريع
                             @endif
-                            <x-icon name="chevron-down" class="!size-3.5 opacity-60" />
+                            @icon('chevron-down', '!size-3.5 opacity-60')
                         </button>
                     </x-slot:trigger>
                     <div x-on:click.stop class="max-h-72 overflow-y-auto">
@@ -72,7 +72,7 @@
                 </select>
 
                 <div class="relative">
-                    <x-icon name="search" class="pointer-events-none absolute start-2.5 top-2 size-4 text-fg-muted" />
+                    @icon('search', 'pointer-events-none absolute start-2.5 top-2 size-4 text-fg-muted')
                     <input type="search" wire:model.live.debounce.300ms="search" placeholder="بحث" class="field h-8 w-44 ps-8 text-meta">
                 </div>
 
@@ -140,13 +140,13 @@
                                     <span class="w-28 text-end text-meta tabular-nums">
                                         @if ($dateChanges)
                                             <span @class(['text-xs text-fg-secondary', 'line-through decoration-fg-muted' => $task->due_date])>{{ $task->due_date ? $task->dueLabel() : 'بدون تاريخ' }}</span>
-                                            <span class="mt-0.5 flex items-center justify-end gap-1 font-medium text-amber-700 dark:text-amber-300" title="بيتغير تاريخها عند الإضافة"><x-icon name="chevron-left" class="size-3" />{{ \Illuminate\Support\Carbon::parse($newDate)->translatedFormat('j F') }}</span>
+                                            <span class="mt-0.5 flex items-center justify-end gap-1 font-medium text-amber-700 dark:text-amber-300" title="بيتغير تاريخها عند الإضافة">@icon('chevron-left', 'size-3'){{ \Illuminate\Support\Carbon::parse($newDate)->translatedFormat('j F') }}</span>
                                         @else
                                             <span class="text-fg-secondary">{{ $task->dueLabel() }}</span>
                                         @endif
                                     </span>
                                     <button type="button" wire:click.prevent="addOne({{ $task->id }})" class="flex size-7 items-center justify-center rounded-md text-fg-muted opacity-0 transition hover:bg-hover-strong hover:text-accent group-hover/row:opacity-100 focus:opacity-100" title="أضفها للـ Sprint">
-                                        <x-icon name="plus" class="size-4" />
+                                        @icon('plus', 'size-4')
                                     </button>
                                 </label>
                             @endforeach
@@ -201,7 +201,7 @@
                                     <span @class(['min-w-0 flex-1 truncate', 'text-fg-secondary line-through' => $task->isDone(), 'text-fg' => ! $task->isDone()])>{{ $task->title }}</span>
                                     <span class="text-xs tabular-nums text-fg-secondary">{{ $task->due_date?->translatedFormat('j F') }}</span>
                                     <button type="button" wire:click="removeFromSprint({{ $task->id }})" class="flex size-6 items-center justify-center rounded text-fg-muted opacity-0 transition hover:text-rose-600 group-hover/row:opacity-100 focus:opacity-100 dark:hover:text-rose-400" title="شيلها من الـ Sprint">
-                                        <x-icon name="x" class="size-4" />
+                                        @icon('x', 'size-4')
                                     </button>
                                 </div>
                             @endforeach
@@ -244,7 +244,7 @@
                             <span class="text-xs text-fg-secondary line-through decoration-fg-muted">{{ $row['from'] ? \Illuminate\Support\Carbon::parse($row['from'])->translatedFormat('j F') : 'بدون تاريخ' }}</span>
                             <span class="text-xs font-medium text-amber-700 dark:text-amber-300">← {{ \Illuminate\Support\Carbon::parse($row['to'])->translatedFormat('j F') }}</span>
                             <button type="button" wire:click="$set('selected', {{ json_encode($selectedIds->reject(fn ($id) => $id === $row['task']->id)->values()) }})" class="rounded p-0.5 text-fg-muted hover:text-rose-600 dark:hover:text-rose-400" title="لا تضيفها">
-                                <x-icon name="x" class="size-4" />
+                                @icon('x', 'size-4')
                             </button>
                         </div>
                     @endforeach

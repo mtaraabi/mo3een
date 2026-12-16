@@ -10,6 +10,7 @@
         @livewireStyles
     </head>
     <body class="h-full bg-canvas font-sans text-sm text-fg antialiased">
+    @include('partials.icon-sprite')
         <div x-data="{ sidebarOpen: false }" class="flex h-screen overflow-hidden">
             <div x-cloak x-show="sidebarOpen" x-transition.opacity class="fixed inset-0 z-40 bg-overlay lg:hidden" @click="sidebarOpen = false"></div>
 
